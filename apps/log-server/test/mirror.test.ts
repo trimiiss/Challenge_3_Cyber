@@ -92,7 +92,7 @@ describe("public TAR payload mirror (vula-tar)", () => {
     vi.stubGlobal("fetch", fetchMock);
     try {
       const reader = { dataUri: async () => `${PREFIX}${address}` } as never;
-      const src = dataUriPayloadSource(reader);
+      const src = dataUriPayloadSource(reader, { retryDelaysMs: [0] });
       for (const v of [0, 1, 2]) expect(await src.getPayload(v)).toEqual(w.checkpoints[v]!.payload);
       expect(await src.getPayload(3)).toBeNull();
       expect(src.name).toBe(`${PREFIX}${address}`);

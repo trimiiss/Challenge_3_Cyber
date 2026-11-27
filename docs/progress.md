@@ -16,7 +16,11 @@
 - Live: alerts 30–32 shared and registered as TARs on Shadownet in ~13 s; `pnpm vula verify-cti` ✅ 3 incidents on 127823.
 - Known: CTI TARs' `dataUri` is `http://localhost:6061/...` (verify-cti doesn't use it; payloads come from the registry
   and are re-hashed against the chain).
-- Still open: false `payload_missing` when the dashboard verifies in the same second a checkpoint is anchored (v51).
+- **Fixed: false `payload_missing`** when verifying in the same second a checkpoint is anchored (seen at v51: the
+  public mirror / its cache didn't have the newest version yet). `dataUriPayloadSource` now re-fetches with a
+  cache-busting query up to 3 times (2 s, 5 s, 10 s) before a version counts as missing; a payload that stays absent is
+  still `payload_missing`. +3 tests (327 total). Live: verify-log started 1 s after v57 was anchored → ✅ 58 checkpoints.
+  Dashboard rebuilt + restarted.
 
 ## 2026-11-27 (2): task 3 done, 50 checkpoints on Shadownet
 
