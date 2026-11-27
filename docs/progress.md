@@ -1,5 +1,23 @@
 # Progress log
 
+## 2026-11-28: BCBCTI hand-off fixed on Shadownet
+
+- **Cause:** on testnet `registry-cti` (BCBCTI's own DCAP.Web) still signed with Hardhat account #1 (0 XTZ on
+  Shadownet), so every incident registration failed with HTTP 500 "Contract deployment failed". It never worked on
+  testnet; locally on Hardhat it did.
+- **Fix:** `pnpm testnet cti-wallet [xtz]` creates a second testnet-only wallet (`DCAP_CTI_PRIVATE_KEY` in the gitignored
+  infra/.env.testnet + infra/.env) and funds it from the main wallet (own key: two DCAP.Web instances on one key race on
+  the nonce). BCBCTI wallet `0xB8EA94e25fc422720AcA232b5852308CE9d2cc97`, 1 XTZ,
+  https://shadownet.explorer.etherlink.com/tx/0x7f0b128b5d4a258948cc52e54b4655ad6f4fb1f15a0df1afa22415c3b6f28bcb.
+  Only `registry-cti` was recreated; the log TAR and anchoring were not touched.
+- **verify-cti across chains:** BCBCTI's collection still holds incidents from earlier Hardhat runs; `verify-cti` used to
+  abort on the first one. Now they are listed as skipped (other chain) and the result covers the RPC's chain; all-skipped
+  is not a pass. +3 tests.
+- Live: alerts 30–32 shared and registered as TARs on Shadownet in ~13 s; `pnpm vula verify-cti` ✅ 3 incidents on 127823.
+- Known: CTI TARs' `dataUri` is `http://localhost:6061/...` (verify-cti doesn't use it; payloads come from the registry
+  and are re-hashed against the chain).
+- Still open: false `payload_missing` when the dashboard verifies in the same second a checkpoint is anchored (v51).
+
 ## 2026-11-27 (2): task 3 done, 50 checkpoints on Shadownet
 
 ### Done

@@ -160,12 +160,23 @@ export interface CtiOptions {
 export interface CtiReportEntry extends CtiVerification {
   objectId: string;
   dateAdded: string;
+  /** Registered on another chain than the RPC serves: not verifiable here, so neither passed nor failed. */
+  skipped?: boolean;
 }
 
 export interface CtiReport {
+  /** Every incident on the RPC's chain verified (and at least one was checked). */
   ok: boolean;
   server: string;
+  /** EIP-155 chain id the RPC serves. */
+  chainId: number;
   entries: CtiReportEntry[];
+}
+
+/** ok = nothing failed and at least one incident was actually verified (all-skipped is not a pass). */
+export function ctiReportOk(entries: CtiReportEntry[]): boolean {
+  const checked = entries.filter((e) => !e.skipped);
+  return checked.length > 0 && checked.every((e) => e.ok);
 }
 
 const TAXII = "application/taxii+json;version=2.1";
@@ -183,10 +194,25 @@ export async function runVerifyCti(opts: CtiOptions = {}): Promise<CtiReport> {
   const manifest = (await res.json()) as {
     objects?: { id: string; date_added: string; x_bcbcti_registry_tar_id: string }[];
   };
+  const idRes = await fetch(rpc, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
+  });
+  const chainId = Number(((await idRes.json()) as { result: string }).result);
   const entries: CtiReportEntry[] = [];
   for (const m of manifest.objects ?? []) {
     const chain = createTarReader({ rpcUrl: rpc, tarId: m.x_bcbcti_registry_tar_id });
-    await chain.assertChain();
+    if (chain.chainId !== chainId) {
+      // A shared collection can hold incidents from several chains (here: earlier local Hardhat runs). This RPC
+      // can't verify them, so they are listed as skipped instead of aborting the whole check.
+      entries.push({
+        tarId: m.x_bcbcti_registry_tar_id, version: null, ok: false, skipped: true, step: "tar",
+        reason: `registered on chain ${chain.chainId}; this RPC serves chain ${chainId} (not verifiable here)`,
+        artifactUrl: null, object: null, objectId: m.id, dateAdded: m.date_added,
+      });
+      continue;
+    }
     const r = await verifyCtiTar({
       chain,
       async fetchTarPayload(version) {
@@ -203,5 +229,5 @@ export async function runVerifyCti(opts: CtiOptions = {}): Promise<CtiReport> {
     });
     entries.push({ ...r, objectId: m.id, dateAdded: m.date_added });
   }
-  return { ok: entries.every((e) => e.ok), server, entries };
+  return { ok: ctiReportOk(entries), server, chainId, entries };
 }

@@ -120,15 +120,20 @@ function printVerifyEvent(r: VerifyEventReport & { pinned: boolean; anchorTx: { 
 function printVerifyCti(r: CtiReport): void {
   console.log(`\nVula verify-cti  (shared threat intel from ${r.server}, trust anchor: the chain)`);
   if (r.entries.length === 0) console.log("  nothing shared yet");
-  for (const e of r.entries) {
+  const skipped = r.entries.filter((e) => e.skipped);
+  for (const e of r.entries.filter((x) => !x.skipped)) {
     const o = e.object as { name?: string; x_vula_severity?: string; x_vula_log_id?: string } | null;
     console.log(`\n  ${e.ok ? "✅" : "❌"} ${e.objectId}`);
     if (o?.name) console.log(`     ${o.name}  [${o.x_vula_severity ?? "?"}] on log ${o.x_vula_log_id ?? "?"}`);
     console.log(`     TAR ${e.tarId} version ${e.version ?? "-"}  (shared ${e.dateAdded})`);
     console.log(`     ${e.ok ? "" : `[${e.step}] `}${e.reason}`);
   }
-  const bad = r.entries.filter((e) => !e.ok).length;
-  console.log(r.ok ? `\nRESULT ✅ ${r.entries.length} shared incident(s) verified\n` : `\nRESULT ❌ ${bad} of ${r.entries.length} shared incident(s) failed\n`);
+  if (skipped.length) console.log(`\n  ⏭️  ${skipped.length} incident(s) registered on another chain than ${r.chainId}, not verifiable with this RPC (skipped)`);
+  const checked = r.entries.length - skipped.length;
+  const bad = r.entries.filter((e) => !e.ok && !e.skipped).length;
+  if (r.ok) console.log(`\nRESULT ✅ ${checked} shared incident(s) verified on chain ${r.chainId}\n`);
+  else if (checked === 0) console.log(`\nRESULT ❌ no shared incident on chain ${r.chainId} to verify\n`);
+  else console.log(`\nRESULT ❌ ${bad} of ${checked} shared incident(s) failed\n`);
 }
 
 const program = new Command().name("vula").description("Vula auditor CLI: verify a tamper-evident log from the chain");

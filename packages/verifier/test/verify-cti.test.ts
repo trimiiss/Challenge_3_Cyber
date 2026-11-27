@@ -1,3 +1,4 @@
+import { ctiReportOk, type CtiReportEntry } from "../src/run";
 import { describe, expect, it } from "vitest";
 import { alertToStixIncident, jcs, jcsSha256, sha256Hex } from "@vula/core";
 import { verifyCtiTar, type CtiSources } from "../src/index";
@@ -87,5 +88,25 @@ describe("verifyCtiTar (BCBCTI verification flow)", () => {
   it("fails on a TAR with no versions", async () => {
     const r = await verifyCtiTar(world({ checksums: [] }));
     expect(r).toMatchObject({ ok: false, step: "tar", version: null });
+  });
+});
+
+describe("verify-cti report across chains", () => {
+  const entry = (ok: boolean, skipped = false): CtiReportEntry => ({
+    tarId: "urn:tar:eip155.1:00", version: skipped ? null : 0, ok, skipped, step: ok ? "verified" : "tar",
+    reason: "", artifactUrl: null, object: null, objectId: "incident--x", dateAdded: "",
+  });
+
+  it("passes when every incident on the RPC's chain verifies and others are skipped", () => {
+    expect(ctiReportOk([entry(true), entry(false, true)])).toBe(true);
+  });
+
+  it("fails when an incident on the RPC's chain fails, whatever was skipped", () => {
+    expect(ctiReportOk([entry(true), entry(false), entry(false, true)])).toBe(false);
+  });
+
+  it("does not pass when everything was skipped (nothing verified)", () => {
+    expect(ctiReportOk([entry(false, true)])).toBe(false);
+    expect(ctiReportOk([])).toBe(false);
   });
 });

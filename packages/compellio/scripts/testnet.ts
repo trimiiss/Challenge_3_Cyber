@@ -2,7 +2,10 @@
  * Switch the stack between the local Hardhat chain and the Etherlink Shadownet testnet (CLAUDE.md M4).
  *
  *   pnpm testnet wallet   create a NEW testnet-only wallet in infra/.env.testnet (gitignored), print its address
- *   pnpm testnet status   balance of that wallet on Shadownet
+ *   pnpm testnet status   balance of that wallet (and of the BCBCTI wallet) on Shadownet
+ *   pnpm testnet cti-wallet [xtz]  create a SECOND testnet-only wallet for BCBCTI's own Registry API instance
+ *                         (registry-cti) and fund it with [xtz] (default 1) from the main wallet. It needs its own
+ *                         key: two DCAP.Web instances signing with one key race on the nonce and break anchoring.
  *   pnpm testnet use      (needs a funded wallet) point DCAP.Web + log server + verifier at Shadownet, 5-min checkpoints,
  *                         and dataUri at the PUBLIC payload mirror {SUPABASE_URL}/storage/v1/object/public/vula-tar/
  *   pnpm testnet local    back to Hardhat, 1-min checkpoints
@@ -12,7 +15,7 @@
  * Secrets: the testnet key only ever lives in infra/.env.testnet and infra/.env, both gitignored.
  */
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { createPublicClient, formatEther, http } from "viem";
+import { createPublicClient, createWalletClient, formatEther, http, parseEther } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { etherlinkShadownet } from "../src/chains";
 import { getEnvLine, publicTarMirrorPrefix, setEnvLine, testnetInfraEnv } from "../src/mirror";
@@ -53,6 +56,11 @@ function supabaseUrl(): string {
   return url;
 }
 
+function readCtiKey(): `0x${string}` | undefined {
+  const m = /^DCAP_CTI_PRIVATE_KEY=(0x[0-9a-fA-F]{64})$/m.exec(readFileSync(TESTNET_FILE, "utf8"));
+  return m?.[1] as `0x${string}` | undefined;
+}
+
 async function balance(address: `0x${string}`): Promise<bigint> {
   const client = createPublicClient({ chain: etherlinkShadownet, transport: http(RPC) });
   return client.getBalance({ address });
@@ -83,6 +91,39 @@ DCAP_URI_PREFIX=
   const b = await balance(address);
   console.log(`${address} on Shadownet (${etherlinkShadownet.id}): ${formatEther(b)} XTZ${b === 0n ? `  -> fund it at ${FAUCET}` : ""}`);
   console.log(`explorer: ${etherlinkShadownet.blockExplorers!.default.url}/address/${address}`);
+  const cti = readCtiKey();
+  if (cti) {
+    const a = privateKeyToAccount(cti).address;
+    console.log(`${a} BCBCTI registry (registry-cti): ${formatEther(await balance(a))} XTZ`);
+  } else console.log("no BCBCTI wallet yet: BCBCTI can't register incidents on Shadownet -> pnpm testnet cti-wallet");
+} else if (cmd === "cti-wallet") {
+  let cti = readCtiKey();
+  if (!cti) {
+    cti = generatePrivateKey();
+    const text = readFileSync(TESTNET_FILE, "utf8").trimEnd();
+    writeFileSync(TESTNET_FILE, `${text}
+# Second TESTNET-ONLY wallet: BCBCTI's own Registry API instance (registry-cti), never the same key as DCAP_PRIVATE_KEY.
+DCAP_CTI_PRIVATE_KEY=${cti}
+`);
+  }
+  const to = privateKeyToAccount(cti).address;
+  const amount = parseEther(process.argv[3] ?? "1");
+  const have = await balance(to);
+  if (have >= amount) {
+    console.log(`BCBCTI wallet ${to} already has ${formatEther(have)} XTZ`);
+  } else {
+    const from = privateKeyToAccount(readKey());
+    const wallet = createWalletClient({ account: from, chain: etherlinkShadownet, transport: http(RPC) });
+    const pub = createPublicClient({ chain: etherlinkShadownet, transport: http(RPC) });
+    const hash = await wallet.sendTransaction({ to, value: amount - have });
+    await pub.waitForTransactionReceipt({ hash });
+    console.log(`funded BCBCTI wallet ${to} with ${formatEther(amount - have)} XTZ from ${from.address}`);
+    console.log(`tx: ${etherlinkShadownet.blockExplorers!.default.url}/tx/${hash}`);
+  }
+  if (existsSync(INFRA_ENV) && getEnvLine(readFileSync(INFRA_ENV, "utf8"), "DCAP_BLOCKCHAIN_ID") === String(etherlinkShadownet.id)) {
+    writeFileSync(INFRA_ENV, setEnvLine(readFileSync(INFRA_ENV, "utf8"), "DCAP_CTI_PRIVATE_KEY", cti));
+    console.log("infra/.env updated: docker compose -f infra/docker-compose.yml up -d registry-cti bcbcti");
+  }
 } else if (cmd === "use") {
   const address = privateKeyToAccount(readKey()).address;
   const b = await balance(address);
@@ -101,6 +142,6 @@ DCAP_URI_PREFIX=
   console.log("switched to local Hardhat, checkpoints every 60 s");
   console.log("next: pnpm stack:down && pnpm infra:up && pnpm demo:reset && pnpm stack:up");
 } else {
-  console.error("usage: pnpm testnet wallet | status | use | local");
+  console.error("usage: pnpm testnet wallet | status | cti-wallet [xtz] | use | local");
   process.exitCode = 2;
 }
