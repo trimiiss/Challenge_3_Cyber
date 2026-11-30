@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-11-30 (2): report re-sync, adoption research, attack 3 live
+
+### Done
+- **Attack 3 live** on the Supabase cloud project: "write Auth audit logs to the database" is ON (`pnpm auth-audit status`),
+  54 auth entries captured; `pnpm attack 3` deleted 2 `auth.login` entries and `vula reconcile` reported both as
+  `deleted_auth_entry` (`docs/evidence/attack3-live.txt`). The live DB now also carries attack 1's finding from 27 Nov:
+  run `pnpm demo:reset` before recording the video (it re-captures the remaining auth entries cleanly).
+- **DOCX report re-synced** (`docs/report/Vula_PoC_Report.docx`, still 4 pages): 348 tests, browser verifier, 15 s
+  fast path, the signing-key "known limit", a "Market and alternatives" paragraph and a "Validation until 12 Dec" line.
+  Same changes in `docs/poc-report-draft.md`.
+- **Adoption plan v0.4:** §3.1 market size (ISO 27001 certificates, Supabase developers, Kosovo ICT exports,
+  bottom-up year-1 estimate), §3.2 alternatives (QLDB retired, Azure Confidential Ledger, immudb, Azure SQL ledger,
+  WORM, SIEM), §10 "Validation so far" (real outcomes only); outreach kit (tracker, email, call script, letter of intent with naming permission) moved to `docs/outreach-kit.md`. Dropped the $19.5M insider-cost figure (large orgs only) and two unsourced claims; bottom-up year 1 = 4–6 customers.
+- Repo `trimiiss/Challenge_3_Cyber` is already **public** (checked via the GitHub API), so Compellio can read it.
+
+### Next (team)
+- Send the outreach emails (adoption plan §10.2), fill the §10.1 tracker, and put real outcomes (calls, LOI) in the
+  report's "Validation" line before 12 Dec.
+- Fill the report header (team name, members, email, video URL); set the repo description/topics on GitHub.
+
 ## 2026-11-30: review improvements (tamper moment, consistency proofs, browser verifier, limits, fallback, polish)
 
 ### Done

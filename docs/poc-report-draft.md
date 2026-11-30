@@ -76,7 +76,7 @@ chain*: Vula's own stored copy no longer reproduces the roots anchored on-chain.
 
 ## 5. Results
 
-**Tests.** 216 Merkle tests (all 196 transparency-dev RFC 6962 vectors, exhaustive checks up to 70 leaves, randomised
+**Tests.** 348 automated tests, incl. 216 Merkle tests (all 196 transparency-dev RFC 6962 vectors, exhaustive checks up to 70 leaves, randomised
 up to 1,000, tamper/reorder/truncate/fork negatives); verifier unit tests for every attack; live end-to-end suites
 `pnpm e2e:attacks` and `pnpm e2e:stretch` against the running stack.
 
@@ -95,7 +95,7 @@ up to 1,000, tamper/reorder/truncate/fork negatives); verifier unit tests for ev
 
 **Alerts become shared, verifiable threat intel.** Each tampering alert is published to Compellio's BCBCTI as a STIX
 2.1 incident (no row data, only what happened, where, and a hash of the full alert) and registered as its own TAR.
-A partner or KOS-CERT runs `vula verify-cti`: ✅ for the attack 3 incidents; after editing a stored incident to
+A partner or KOS-CERT runs `vula verify-cti`: ✅ for the attack 3 incidents (attack 3 re-run live on the Supabase cloud project on 30 Nov 2026: 2 deleted Auth login entries reported as `deleted_auth_entry`, `docs/evidence/attack3-live.txt`); after editing a stored incident to
 downplay it (critical → info): ❌ `artifact … was altered`.
 
 **Live numbers (Etherlink Shadownet Testnet):** TAR id `urn:tar:eip155.127823:6a993a937dd8bc469e48dc2bcf327ef5c9d3f927`,
@@ -133,6 +133,13 @@ red real-time alert in ≈ 4 s.
   with admin access to client systems) and KIT (public-sector software house), reached through STIKK and EEN KosInn;
   UIBM, whose grades in SMU are the demo story, as the first design partner. 6-week pilot with 1–2 design partners.
   Details: `docs/adoption-plan.md`.
+- **Market and alternatives:** ≈ 96,700 ISO 27001 certificates worldwide (ISO Survey 2024), each audited
+  on 8.15 yearly; Supabase ~10M developers; Kosovo ICT exports €347M in 2024 (+21 %).
+  Amazon QLDB was retired in July 2025, Azure Confidential Ledger (≈ $3 / day) is
+  Azure-only and trusts Microsoft's enclave, immudb is a new database to migrate to; Vula attaches to existing Postgres.
+- **Validation until 12 Dec:** outreach to UIBM, ASEE, Kosbit, KIT, an ISO 27001 consultant and UBT CERT with a
+  15-minute demo, discovery script and one-page letter of intent (`docs/outreach-kit.md`). Goal: 3 calls held and
+  a signed letter of intent from UIBM.
 
 ## 8. Next steps
 

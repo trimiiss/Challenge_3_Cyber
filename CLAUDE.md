@@ -263,6 +263,9 @@ Start with M0. Before writing code, read the three Compellio repos and write `do
 - If running late, drop stretch items first, then the dashboard polish. **Never cut** the Merkle tests, the verifier, the MVP attacks, or the testnet anchoring.
 - Don't build anything not listed in §0. If you think something extra is needed, ask me first.
 - Keep a `docs/progress.md` log: what's done, what's blocked, next step.
+- **ALWAYS run PowerShell commands in the background** (`run_in_background: true`), every single time, no exceptions
+  (Word COM, Docker, anything). Also background any Bash command that may take more than a few seconds (pnpm scripts,
+  attacks, verifier runs, installs, servers, tests). Only quick reads/greps stay in the foreground.
 
 ## 11. Final deliverables checklist
 

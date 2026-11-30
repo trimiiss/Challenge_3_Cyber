@@ -1,7 +1,7 @@
 # Vula: plan to adoption
 
-> Draft v0.3 (2026-11-23). Counts for 30 % of the score: "a real user, a real buyer, and a way to reach them".
-> Target companies researched from public sources on 2026-11-23 (listed in §10). Claims marked *(self-reported)* come
+> Draft v0.4 (2026-11-30: market size, alternatives, outreach kit). v0.3 2026-11-23. Counts for 30 % of the score: "a real user, a real buyer, and a way to reach them".
+> Target companies researched from public sources on 2026-11-23 (listed in §11). Claims marked *(self-reported)* come
 > from a company's own or a directory profile and get confirmed in the first call. Prices are hypotheses to test in the
 > pilot, not quotes.
 
@@ -40,6 +40,37 @@ service companies (20–250 people) that sell to EU customers and are going thro
   digital service providers. Tampering evidence that a third party can verify fits both.
 - **What Vula adds that WORM / S3 Object Lock doesn't:** completeness proofs (nothing was dropped or reordered), and
   verification by an outsider without access to the vendor's cloud account.
+- **Insider incidents take long to contain.** The Ponemon / DTEX *2026 Cost of Insider Risks* study (large
+  organisations, far bigger than our 20–250-person target, so we don't quote its dollar figures) finds an average of
+  **67 days** to contain an insider incident. Tampered or missing logs are part of why: you can't scope what you
+  can't trust.
+
+### 3.1 Market size (top-down, then the slice we can reach)
+
+| Layer | Number | What it tells us |
+|---|---|---|
+| Organisations audited on logging integrity | **≈ 96,700 valid ISO/IEC 27001 certificates** worldwide (ISO Survey 2024, ~179,900 sites) | Every one of them is audited on control 8.15 every year; that is our "why now" in numbers |
+| Developers on our first integration | **Supabase: ~10M developers** (June 2026, doubled in 8 months; 3.5M databases already in April 2025) | One collector covers a fast-growing installed base; partner-catalog listing is free |
+| Beachhead | **Kosovo ICT exports: €347.4M in 2024, +21 % y/y** (Institute GAP); STIKK's IT Barometer surveys ~400 ICT companies, mostly young firms serving clients abroad | Exporters sell into the EU and inherit NIS2 / DORA / ISO 27001 demands through contracts |
+
+*Bottom-up (what we plan on, not a forecast):* 400 Kosovo ICT companies → ~10 % with ISO 27001 or customer security
+questionnaires → 40 qualified prospects → 10–15 % close in year 1 = **4–6 customers × ~€2.4k/year (Team tier) ≈ €10–14k
+ARR** (all three ratios are our assumptions, to be tested in the pilot), enough to prove the model before Albania and the Supabase Partner Catalog open the wider market. The real
+upside is the channel: a listing in front of 10M Supabase developers and ISO 27001 auditors who recommend tools.
+
+### 3.2 Alternatives and why a buyer would pick Vula
+
+| Option today | What it does well | Why it falls short for our buyer |
+|---|---|---|
+| Restricted DB access + SIEM retention | Already in place | The DB superuser and the SIEM admin are still trusted; nothing for an outside auditor to verify |
+| WORM storage (S3 Object Lock, immutable blobs) | Cheap, simple | Trusts the cloud account owner; proves nothing about completeness (dropped events) |
+| **Amazon QLDB** | Was the reference "ledger database" | **Retired on 31 Jul 2025**; AWS points users back to Aurora PostgreSQL, i.e. to exactly the stack Vula sits on |
+| **Azure Confidential Ledger** | Hardware-backed (TEE) tamper-proof store | ≈ $3 / day per instance (~$90 / month) after the March 2025 price cut, Azure-only, and the verifier still trusts Microsoft's enclave |
+| **immudb** (Codenotary, open source) | Immutable DB with built-in audit logging (v1.11, May 2026) | It *is* a new database: the customer must migrate or dual-write; Vula attaches to the Postgres they already run |
+| Ledger tables in Azure SQL / SQL Server | Tamper-evident tables | Locked to Microsoft SQL; digests stored where the admin can reach them unless shipped elsewhere |
+
+**Vula's position:** zero migration (attaches to existing Postgres / Supabase), completeness proofs, verification by
+anyone with a public RPC, ≈ €2 / month of chain cost per log, and an open-source verifier the auditor can read.
 
 ## 4. Offer and pricing (hypotheses to validate in the pilot)
 
@@ -126,8 +157,8 @@ of Prishtina's in-house SEMS, which also has a grading module, is the next unive
    | 9 | Appstellar | Fintech and health-tech projects, 25+ staff | Audit-trail integrity for regulated clients |
    | 10 | StarLabs | Software for international clients since 2015, incl. EdTech | Edtech records (grades, certificates) |
 
-   **Timing:** outreach starts 24 Nov 2026. Goal before submission (13 Dec): 3 demo calls and one signed letter of
-   intent for the 6-week pilot (§7), quoted in the report.
+   **Goal before submission (13 Dec):** 3 demo calls and one signed letter of intent for the 6-week pilot (§7),
+   with the partner's written permission to name it in the submission. Status: §10.
 2. **Ecosystem channels in Kosovo:** STIKK (Kosovo ICT association) member events, Innovation Centre Kosovo,
    Innovation and Training Park Prizren, and the KosICT B2B matchmaking run by STIKK with EEN KosInn (15-minute
    one-to-one meetings; the 2026 edition was 9–10 Oct, so we register for 2027 and ask STIKK for introductions now).
@@ -189,7 +220,16 @@ willingness to pay.
 Gateway API key and credits for the PoC and 2 pilots, **Gateway pricing per TAR update** (to fill in the margin table in
 §4), a review of our Registry API usage, and introductions to 3 IT companies in their network.
 
-## 10. Sources (checked 2026-11-23)
+## 10. Validation so far
+
+| Date | Organisation | What happened | Outcome |
+|---|---|---|---|
+| | | | |
+
+*(Fill in with real contacts only. Quote a company in the report only with its written permission, given in the
+letter of intent.)* The email, call script and letter of intent we use are in `docs/outreach-kit.md`.
+
+## 11. Sources (checked 2026-11-23; §3.1–3.2 added 2026-11-30)
 
 - ASEE SH.P.K ISO/IEC 27001:2022 certificate: https://asee.io/asee_sh-p-k_-iso_certificate_2701_2022
 - Pronet acquisition by Asseco SEE, Kosovo IT sector overview (KIESA): https://kiesa.rks-gov.net/desk/inc/media/BEDE5030-9831-4C90-942B-F17DC45D09CB.pdf
@@ -215,3 +255,19 @@ Gateway API key and credits for the PoC and 2 pilots, **Gateway pricing per TAR 
 - KOS-CERT (Trusted Introducer): https://www.trusted-introducer.org/directory/teams/kos-cert.html · GovCERT XK:
   https://govcert.rks-gov.net/contact.php · UBT CERT: https://csp.ubt-uni.net/en/contact/
 - ISO 27001 consultants: https://marketplace.advisera.com/albion-bikliqi · https://pecb.com/de/partnerEvent/84718
+- Insider incidents, 67 days to contain (Ponemon / DTEX 2026, large organisations):
+  https://ponemon.org/news-updates/blog/security/lessons-learned-from-the-2026-global-cost-of-insider-risks.html ·
+  https://www.dtex.ai/blog/2025-cost-insider-risks-takeaways/
+- ISO Survey 2024, ISO/IEC 27001 ≈ 96,700 certificates (via SGS brochure; official data on IAF CertSearch):
+  https://www.sgs.com/-/media/sgscorp/documents/corporate/brochures/sgs-iso-iec-27001-information-security-management-systems-overview-en.cdn.en-NG.pdf ·
+  https://www.iso.org/the-iso-survey.html
+- Supabase developers (~10M, June 2026): https://techcrunch.com/2026/06/05/supabase-doubles-valuation-to-10b-in-8-months/ ·
+  3.5M databases (Apr 2025): https://fortune.com/2025/04/22/exclusive-supabase-raises-200-million-series-d-at-2-billion-valuation/
+- Kosovo ICT exports 2024 (€347.4M, +21 %): https://www.institutigap.org/news/3433 · STIKK IT Barometer 2023–2024:
+  https://stikk.org/en/stikk-publishes-the-kosovo-it-barometer-2023-2024/
+- Amazon QLDB end of support (31 Jul 2025): https://www.infoq.com/news/2024/07/aws-kill-qldb ·
+  https://www.dolthub.com/blog/2024-08-12-qldb-deprecated-alternatives/
+- Azure Confidential Ledger price cut (~$3/day per instance from 1 Mar 2025): https://mc.merill.net/message/AZ483402 ·
+  https://azure.microsoft.com/pricing/details/confidential-ledger/
+- immudb 1.11 audit logging + PostgreSQL compatibility (May 2026):
+  https://www.businesswire.com/news/home/20260505298955/en/Open-Source-Tamper-Proof-Database-Adds-Immutable-Audit-Logging-And-Expands-PostgreSQL-Compatibility

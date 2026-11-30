@@ -1,0 +1,22 @@
+☠  Attack 3: Delete Supabase Auth audit log entries
+   The insider deletes the newest captured rows of auth.audit_log_entries (Supabase's own login / token audit log) to hide when and from where they signed in.
+
+   done: deleted 2 auth.audit_log_entries row(s): auth.login 9aa62217…, auth.login aa394b53…
+
+   expected (vula reconcile):
+   ❌ [deleted_auth_entry] Auth audit entry <uuid> (login …) was DELETED from auth.audit_log_entries
+
+======
+
+Vula reconcile  (source system vs captured log)
+  captured 85 events, source has 82 audit rows, 0 not collected yet
+
+  Findings
+  ❌ [deleted_audit_row] Audit record #976 (INSERT on grade of Mentor Ahmeti in CS310, 2026-11-27T18:21:48.190Z) was DELETED from app_audit.events
+  ❌ [deleted_auth_entry] Auth audit entry aa394b53-c97e-4427-a56b-d76e6014b99e (auth.login auth.users:auditor@vula.test, 2026-11-30T13:59:19.128Z) was DELETED from auth.audit_log_entries
+  ❌ [deleted_auth_entry] Auth audit entry 9aa62217-2969-4d05-908c-6163d3d09f61 (auth.login auth.users:auditor@vula.test, 2026-11-30T13:59:19.149Z) was DELETED from auth.audit_log_entries
+
+RESULT ❌ 3 tampering finding(s) in the source system
+
+
+[exited with code 0]
