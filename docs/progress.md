@@ -1,5 +1,34 @@
 # Progress log
 
+## 2026-11-30: review improvements (tamper moment, consistency proofs, browser verifier, limits, fallback, polish)
+
+### Done
+- **Live tamper demo card** (dashboard Overview, demo mode): *Verify now* → both roots equal; *Edit one sealed grade
+  row* (attack 4) → the root recomputed from Vula's database turns red next to the root anchored on-chain (with the
+  on-chain checksum + tx link), the changed field (`data.new.grade: 7 → 10`) and the alert arriving over Realtime;
+  *Undo* restores the leaf (no `demo:reset`, no new TAR). API `/api/tamper-demo`, smoke `pnpm tamper:smoke`.
+- **Consistency proofs shown:** `consistencyProofTrace` in `packages/merkle` (agrees with `verifyConsistency` for every
+  1 ≤ m ≤ n ≤ 40, property-tested). Dashboard Checkpoints page: proof between any two anchored versions (consecutive =
+  the proof anchored in the payload; otherwise computed from stored leaves and checked against both anchored roots).
+- **Public browser verifier** `apps/web-verifier`: one static HTML file (esbuild, node:crypto → @noble shim) running
+  the same `verifyLogChainOnly` + new `verifyProofBundle` code against the public RPC. Verified headless against
+  Shadownet: ✅ 60 checkpoints; sample event ✅; same event with grade → 10 (hash recomputed) ❌ at the Merkle proof.
+  `vula verify-event --bundle` and the dashboard Verify page export a portable "Vula proof". GitHub Pages workflow
+  `.github/workflows/pages.yml` (needs Settings → Pages → Source: GitHub Actions).
+- **Threat model "Known limits"** L1 window before anchor (measured), L2 signing-key holder before first anchor
+  (known limit; witness/2-of-2 designed for production), L3 Registry API dependency. **Fast path:** grade/role changes
+  are checkpointed within 15 s (`CHECKPOINT_FAST_MS`, `apps/log-server/src/cadence.ts`).
+- **DCAP.Web fallback** `REGISTRY_MODE=direct-chain` (push(checksum) with the owner key). Verified live on Shadownet
+  with DCAP.Web not running: seq 58 → TAR v58 in 6.7 s, then v59. Runbook `docs/runbook.md`.
+- **Speed:** verifier reads checksums and batches in parallel (`prefetchingChain`, `mapLimit`): tamper demo click →
+  Realtime alert went from 48 s to 12.7 s on the 60-version Shadownet log.
+- Polish: MIT LICENSE, README (screenshot, verifier links, video slot, cost + path to mainnet, fallback, license),
+  Etherlink mainnet (42793, 1 gwei) in `chains.ts`. Tests 327 → 348, typecheck clean, dashboard builds.
+
+### Next (team)
+- Push, then enable GitHub Pages (Source: GitHub Actions), set the repo description/topics/website, add the video link.
+- Re-sync the DOCX report (§5 browser verifier sentence, §6 limits) from `docs/poc-report-draft.md`.
+
 ## 2026-11-28: BCBCTI hand-off fixed on Shadownet
 
 - **Cause:** on testnet `registry-cti` (BCBCTI's own DCAP.Web) still signed with Hardhat account #1 (0 XTZ on

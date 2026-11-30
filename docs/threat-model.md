@@ -40,12 +40,67 @@ What the thief of the signing key **cannot** do (A2): rewrite history that was a
 versions are immutable on-chain, and every new checkpoint must carry a consistency proof from the previous anchored
 one. They can only append (and appending a forged version is itself visible, see attack 7).
 
-## Window of exposure
+## Known limits (and what we do about them)
 
-Events are sealed only when the next checkpoint is anchored: 1 minute locally, 5 minutes on testnet (configurable,
-`CHECKPOINT_INTERVAL_MS`). Between capture and anchoring an attacker with DB access can alter or drop events without
-a chain-level trace. Mitigations: short interval; heartbeat leaves every 15–60 s; `vula verify-log` reports the
-unanchored tail as `unanchored_tail` (info) so the auditor sees the size of the open window.
+We name these up front: they are the places a judge or an attacker would look first.
+
+### L1. The window before the next anchor
+
+An event is only tamper-evident once a checkpoint covering it is on-chain. Measured on Etherlink Shadownet
+(27 Nov 2026 run, `pnpm anchor:report`): anchoring takes 7.1 s median, 9.2 s p95, after the checkpoint is cut.
+
+| Step | Worst case | What an attacker could do inside it |
+|---|---|---|
+| Source row written → collector reads it | 10 s (poll) | an insider edits/deletes the `app_audit.events` row before it is captured. Vula never sees the original; `reconcile` still flags a table row whose state no audit record explains (`unexplained_change`) |
+| Captured → checkpoint cut | **15 s for grade/role changes** (`CHECKPOINT_FAST_MS`), otherwise the interval (1 min local, 5 min testnet) | see below |
+| Checkpoint cut → on-chain | ≈ 7–9 s | see below |
+
+What is already closed inside that window:
+- **Editing Vula's stored copy does not help.** The log server builds every checkpoint from its *in-memory* tree,
+  not from `vula.leaves`. A DB insider who edits an unanchored leaf only edits the copy; the anchored root is the
+  original, so `verify-log` flags the edit as soon as the checkpoint lands. At startup the log server refuses to
+  continue from stored leaves that do not reproduce the last anchored root (`log_tampered`, checkpointing halted).
+- **Fast path for the events that matter.** A grade or role change is sealed after at most 15 s instead of waiting
+  for the 5-minute testnet interval (`apps/log-server/src/cadence.ts`, unit-tested). Heartbeats and logins keep the
+  normal cadence, so cost only rises when high-value events happen (at most one extra anchor per 15 s).
+- **Visibility.** `verify-log` reports the unanchored tail (`unanchored_tail`), so an auditor sees how large the open
+  window is right now; heartbeats make silence visible (attack 8).
+
+What stays open: whoever controls the **log server process** (not just the database) during that window can drop or
+change an event before it is first anchored. That is the next limit.
+
+### L2. The signing key holder controls what gets sealed first
+
+The checkpoint key, the log server and (via DCAP.Web) the TAR owner key sit with one operator. Once a checkpoint is
+anchored, nobody, that operator included, can rewrite it: old TAR versions are immutable, every new checkpoint must
+carry an RFC 6962 consistency proof from the previous one, and there is exactly one public history (attacks 6 and 7).
+But the operator decides what enters the log **before** its first anchor: they could leave an event out, or sign a
+tree built from fabricated events, from day one. Vula proves *"this is what was sealed, unchanged since"*, not
+*"what was sealed is the truth"*.
+
+Mitigations in the PoC:
+- **Separation of duties by design.** The DB insider (our attacker A1) does not hold the signing key: it lives only
+  in the log server's environment, never in Supabase. Compromising the database is not enough to sign anything.
+- **The auditor checks against the source, independently.** `vula reconcile` compares the sealed log with the
+  source system's current state; an event that exists in the source but was never sealed shows up there.
+- **The key is pinned out of band.** `--pubkey` pins the expected signer; without it the key is trust-on-first-use
+  from TAR version 0, which is itself on-chain. A swapped key is `unknown_signer`.
+
+Production mitigation (designed, not built in the PoC):
+- **Independent witness / second signer.** A second party (e.g. the customer's security officer, an auditor, or a
+  CERT) runs its own collector against the source with read-only credentials and co-signs a checkpoint only if it
+  reproduces the same root from what *it* captured. The verifier then requires both signatures (2-of-2) before a
+  root counts. One operator alone can then neither omit nor fabricate events. This is the C2SP transparency-log
+  witness model; it needs a `cosignatures` field in the checkpoint payload and a 2-of-2 rule in the verifier.
+- **Signing key in an HSM / cloud KMS**, with the TAR owner key held by a different team than the database admins.
+
+### L3. Dependency on the Registry API at anchoring time
+
+Anchoring goes through Compellio's DCAP.Web (we pin `v0.0.5` because of a PUT bug in later images, see
+[compellio-notes §1.6](compellio-notes.md)). If DCAP.Web fails on the day, checkpoints queue up (retried with
+backoff, never skipped), so the window in L1 grows. Fallback: `REGISTRY_MODE=direct-chain` pushes the same checksum
+straight to the existing TAR contract with the owner key ([runbook](runbook.md)). Verification never depends on the
+Registry API: auditors and the public browser verifier read only the chain and the public payload mirror.
 
 The alerts themselves sit in the same database the insider controls. The log server shares every warning/critical
 alert with Compellio's BCBCTI within ~3 s, and BCBCTI registers it as its own TAR a few seconds later; after that,

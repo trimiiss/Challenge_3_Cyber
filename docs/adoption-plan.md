@@ -71,7 +71,9 @@ charges an execution fee (gas × base fee, floor 1 gwei) plus an inclusion fee f
 
 The inclusion fee is almost 90 % of the cost. It is fixed per transaction because the calldata is always one 32-byte
 root, so a log with 10 events per interval costs the same as one with 10,000. The XTZ price is a mid-November 2026
-range ($0.23–0.27) and moves. We check it against real receipts in the Shadownet run.
+range ($0.23–0.27) and moves. **Confirmed by the real receipts of the Shadownet run** (`pnpm anchor:report`): 844,020 gas
+per `push` at 1 gwei = 0.00084 XTZ (Etherlink reports the L1 inclusion fee as extra gas). Etherlink mainnet's gas price
+was also 1 gwei on 2026-11-30, so these figures carry over to production.
 
 *Registry cost (still open).* The Compellio Gateway is a closed alpha with credits, and its pricing isn't public (we
 checked compellio.com and docs.compellio.com on 2026-11-23). We ask Compellio for it (§9). For the negotiation we use

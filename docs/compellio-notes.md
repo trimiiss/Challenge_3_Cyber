@@ -78,6 +78,10 @@ version. Stripping the `0x` from the id doesn't help either: the lookup is an ex
 - `latest` = `v0.0.7` = digest `sha256:2ee35cf70ae2…` (built 2026-10-08).
 - One-line upstream fix: in the update branch, don't prepend `0x` when the segment already starts with it.
 - **Worth reporting to Compellio** (they are the evaluators). Not done yet; needs the team's go-ahead.
+- **Fallback if DCAP.Web breaks on the day:** `REGISTRY_MODE=direct-chain` calls the TAR contract's `push(bytes32)`
+  directly with the owner key and the same SHA-256(JCS) checksum (`packages/compellio/src/direct-chain.ts`, updates
+  only). Verified live on Shadownet 2026-11-30 with DCAP.Web not running: checkpoint seq 58 → TAR version 58 in 6.7 s,
+  tx `0x39f6be754b169156bb157ace62338fdc825491e6dd9b333a4c40e93d314ebe8d`. Steps: [runbook](runbook.md).
 - Our `parseTarId` accepts both forms, so the Gateway or a fixed DCAP.Web can use either.
 
 ### 1.7 Etherlink testnet changed: Ghostnet (128123) is retired → Shadownet (127823)

@@ -102,15 +102,22 @@ downplay it (critical → info): ❌ `artifact … was altered`.
 50 anchored checkpoints over 4.1 h, 786 events (68 audit events + 718 heartbeats), median anchor latency 7.1 s
 (p95 9.2 s), gas per `push` 844,020 (≈ 0.00084402 XTZ), explorer:
 https://shadownet.explorer.etherlink.com/address/0x6a993a937dd8bc469e48dc2bcf327ef5c9d3f927. An outside auditor
-with only the RPC URL runs `vula verify-log --chain-only`: ✅ all 50 checkpoints append-only. Locally (Hardhat): anchoring takes 0.5–0.7 s per checkpoint; a dashboard attack produces a
+with only the RPC URL runs `vula verify-log --chain-only`, or opens the public browser verifier (no install; same
+verifier code, ≈ 10 s for 60 checkpoints): ✅ every checkpoint append-only. Locally (Hardhat): anchoring takes 0.5–0.7 s per checkpoint; a dashboard attack produces a
 red real-time alert in ≈ 4 s.
 
 ## 6. Security analysis and limits
 
 - **Signing-key theft** lets an attacker append, not rewrite: anchored versions are immutable and every checkpoint
   must prove it extends the previous one (attack 7).
-- **Window of exposure:** events between capture and the next anchor (1–5 min) are not yet sealed; heartbeats and the
-  reported unanchored tail make it visible.
+- **Window of exposure:** an event is sealed only once its checkpoint is on-chain. Grade and role changes are
+  sealed within 15 s (fast path), everything else at the next interval (1–5 min), plus ≈ 7 s anchoring. Editing Vula's
+  stored copy inside that window does not help (checkpoints are built from the log server's in-memory tree); the
+  unanchored tail is reported and heartbeats expose silence.
+- **Known limit: the key holder decides what is sealed first.** Anchored history cannot be rewritten by anyone, but
+  the operator holding the signing key could omit or invent events *before* their first anchor. In the PoC the DB
+  insider never holds the key and `reconcile` checks the log against the source; in production an independent
+  witness re-derives each root from its own collector and co-signs (2-of-2).
 - **Not solved:** an insider who disables the triggers or collector *before* acting (mitigated by heartbeat alerts and
   `unexplained_change` checks on table state); compromise of the chain; false data written at the source. Only hashes
   go on-chain; raw events stay in access-controlled storage. Full analysis: `docs/threat-model.md`.
