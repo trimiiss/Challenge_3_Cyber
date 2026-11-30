@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_ROOT,
   MerkleTree,
+  consistencyProofTrace,
   fromHex,
   hashChildren,
   hashLeaf,
@@ -211,6 +212,59 @@ describe("inclusionProofSteps (proof path shown to humans)", () => {
     expect(inclusionProofSteps(t.leafHash(3), 9, 9, p)).toBeNull();
     expect(inclusionProofSteps(t.leafHash(3), 3, 9, [...p, p[0]!])).toBeNull();
     expect(inclusionProofSteps(t.leafHash(3), 3, 9, p.slice(1))).toBeNull();
+  });
+});
+
+describe("consistencyProofTrace (append-only proof shown to humans)", () => {
+  const t = treeOf(40, 6);
+
+  it("agrees with verifyConsistency for every 1 ≤ old ≤ new ≤ 40, and each step hashes correctly", () => {
+    for (let n = 1; n <= 40; n++) {
+      for (let m = 1; m <= n; m++) {
+        const proof = t.consistencyProof(m, n);
+        const tr = consistencyProofTrace(m, n, t.root(m), t.root(n), proof);
+        expect(tr.ok, `m=${m} n=${n}`).toBe(verifyConsistency(m, n, t.root(m), t.root(n), proof));
+        expect(tr.ok).toBe(true);
+        if (m === n) continue;
+        expect(toHex(tr.rebuiltOld!)).toBe(toHex(t.root(m)));
+        expect(toHex(tr.rebuiltNew!)).toBe(toHex(t.root(n)));
+        expect(tr.seededWithOldRoot).toBe((m & (m - 1)) === 0);
+        expect(tr.steps).toHaveLength(proof.length + (tr.seededWithOldRoot ? 1 : 0));
+        expect(tr.steps[0]!.role).toBe("seed");
+        for (let i = 1; i < tr.steps.length; i++) {
+          const s = tr.steps[i]!;
+          const prev = tr.steps[i - 1]!;
+          if (s.role === "both") {
+            expect(toHex(s.oldAfter)).toBe(toHex(hashChildren(s.hash, prev.oldAfter)));
+            expect(toHex(s.newAfter)).toBe(toHex(hashChildren(s.hash, prev.newAfter)));
+          } else {
+            expect(toHex(s.oldAfter)).toBe(toHex(prev.oldAfter));
+            expect(toHex(s.newAfter)).toBe(toHex(hashChildren(prev.newAfter, s.hash)));
+          }
+        }
+      }
+    }
+  });
+
+  it("fails (with a reason) exactly where verifyConsistency fails", () => {
+    const p = t.consistencyProof(11, 23);
+    const bad = p.map((x) => new Uint8Array(x));
+    bad[1]![0]! ^= 1;
+    const cases: [number, number, Hash, Hash, Hash[]][] = [
+      [11, 23, t.root(11), t.root(23), bad],
+      [11, 23, t.root(23), t.root(11), p],
+      [11, 23, t.root(11), t.root(23), []],
+      [11, 23, t.root(11), t.root(23), [...p, p[0]!]],
+      [11, 23, t.root(11), t.root(23), p.slice(1)],
+      [0, 23, EMPTY_ROOT, t.root(23), p],
+      [23, 11, t.root(23), t.root(11), p],
+    ];
+    for (const [m, n, a, b, proof] of cases) {
+      const tr = consistencyProofTrace(m, n, a, b, proof);
+      expect(tr.ok).toBe(false);
+      expect(verifyConsistency(m, n, a, b, proof)).toBe(false);
+      expect(tr.reason).toBeTruthy();
+    }
   });
 });
 

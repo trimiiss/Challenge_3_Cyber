@@ -5,6 +5,7 @@
 import { createTarReader, explorerTxUrl, isTarId } from "@vula/compellio";
 import { connect, loadEnv, type Sql } from "@vula/db";
 import { reconcile } from "./reconcile";
+import { prefetchingChain } from "./prefetch";
 import { verifyLog, verifyLogChainOnly } from "./verify-log";
 import { verifyEvent, type EventSelector, type VerifyEventReport } from "./verify-event";
 import { verifyCtiTar, type CtiVerification } from "./verify-cti";
@@ -70,7 +71,7 @@ export async function runVerifyLog(opts: AuditOptions = {}): Promise<VerifyLogRe
           password: process.env.AUDITOR_PASSWORD!,
         });
   const report = await verifyLog({
-    chain: reader,
+    chain: prefetchingChain(reader),
     payloads,
     leaves: dbLeafSource(sql),
     batches,
@@ -98,7 +99,7 @@ export async function runVerifyLogChainOnly(
   if (!(await reader.exists())) throw new Error(`no TAR contract at ${reader.address} on chain ${reader.chainId} (${rpcUrl})`);
   const payloads = dataUriPayloadSource(reader);
   const report = await verifyLogChainOnly({
-    chain: reader,
+    chain: prefetchingChain(reader),
     payloads,
     trustedPublicKey: opts.pubkey,
     profile: profileSource(rpcUrl, "datauri"),
@@ -135,7 +136,7 @@ export async function runVerifyEvent(
   await reader.assertChain();
   const payloads = opts.payloads === "db" ? dbPayloadSource(sql) : dataUriPayloadSource(reader);
   const profile = profileSource(rpcUrl, opts.payloads === "db" ? "db" : "datauri", sql);
-  const report = await verifyEvent({ chain: reader, payloads, leaves: dbLeafSource(sql), selector, trustedPublicKey: opts.pubkey, profile });
+  const report = await verifyEvent({ chain: prefetchingChain(reader), payloads, leaves: dbLeafSource(sql), selector, trustedPublicKey: opts.pubkey, profile });
   // Convenience only (explorer link): the tx hash comes from the untrusted DB; the proof never depends on it.
   let anchorTx: { txHash: string; explorer: string | null } | null = null;
   if (report.anchor) {

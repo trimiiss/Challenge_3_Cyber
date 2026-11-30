@@ -19,3 +19,6 @@ export type {
   StoredLeaf,
   VerifyLogReport,
 } from "./types";
+export { verifyProofBundle, proofBundleFromReport, type BundleReport, type BundleStatus, type VerifyBundleOptions } from "./verify-bundle";
+export { dataUriPayloadSource, dataUriProfileSource, type DataUriReader } from "./datauri";
+export { prefetchingChain, mapLimit } from "./prefetch";

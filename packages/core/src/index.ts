@@ -48,3 +48,4 @@ export {
   type CheckpointProfile,
 } from "./profile";
 export { VULA_STIX_NAMESPACE, uuidV5, alertToStixIncident, type AlertRecord, type StixIncident } from "./stix";
+export { PROOF_BUNDLE_TYPE, proofBundleSchema, parseProofBundle, type ProofBundle } from "./proof-bundle";

@@ -259,6 +259,93 @@ export function verifyConsistency(
   return sn === 0 && equalHash(fr, oldRoot) && equalHash(sr, newRoot);
 }
 
+/**
+ * One step of a consistency proof, in the order the verifier consumes it. `role` says which reconstructed root
+ * the hash feeds: "seed" starts both walks (a proof node, or the old root itself when oldSize is a power of two),
+ * "both" is hashed into the old AND the new root (it is history both trees share), "new" only into the new root
+ * (it covers entries appended after oldSize).
+ */
+export interface ConsistencyStep {
+  hash: Hash;
+  role: "seed" | "both" | "new";
+  /** side of `hash` relative to the running node ("seed" has none) */
+  side: "left" | "right" | null;
+  /** running old/new roots after this step */
+  oldAfter: Hash;
+  newAfter: Hash;
+}
+
+export interface ConsistencyTrace {
+  ok: boolean;
+  /** when oldSize is a power of two the old root itself is the first node (RFC 9162 §2.1.4.2 step 2) */
+  seededWithOldRoot: boolean;
+  steps: ConsistencyStep[];
+  rebuiltOld: Hash | null;
+  rebuiltNew: Hash | null;
+  reason?: string;
+}
+
+/**
+ * Same walk as verifyConsistency, but records every step so a human can see the proof: which hashes rebuild the
+ * old root (shared history) and which only extend it to the new root (appended entries). `ok` always equals
+ * verifyConsistency(...) for the same inputs (property-tested).
+ */
+export function consistencyProofTrace(oldSize: number, newSize: number, oldRoot: Hash, newRoot: Hash, proof: Hash[]): ConsistencyTrace {
+  const fail = (reason: string, steps: ConsistencyStep[] = [], seeded = false): ConsistencyTrace =>
+    ({ ok: false, seededWithOldRoot: seeded, steps, rebuiltOld: steps.at(-1)?.oldAfter ?? null, rebuiltNew: steps.at(-1)?.newAfter ?? null, reason });
+  if (!Number.isSafeInteger(oldSize) || !Number.isSafeInteger(newSize) || oldSize < 1 || newSize < oldSize) {
+    return fail(`sizes out of range (${oldSize} -> ${newSize})`);
+  }
+  if (oldSize === newSize) {
+    const ok = proof.length === 0 && equalHash(oldRoot, newRoot);
+    return { ok, seededWithOldRoot: false, steps: [], rebuiltOld: oldRoot, rebuiltNew: oldRoot, reason: ok ? undefined : "same size but different roots" };
+  }
+  if (proof.length === 0) return fail("empty proof");
+  if (proof.some((p) => p.length !== 32)) return fail("proof node is not 32 bytes");
+
+  const seeded = isPow2(oldSize);
+  const path = seeded ? [oldRoot, ...proof] : proof;
+  let fn = oldSize - 1;
+  let sn = newSize - 1;
+  while (odd(fn)) {
+    fn = half(fn);
+    sn = half(sn);
+  }
+  let fr = path[0]!;
+  let sr = path[0]!;
+  const steps: ConsistencyStep[] = [{ hash: path[0]!, role: "seed", side: null, oldAfter: fr, newAfter: sr }];
+  for (const c of path.slice(1)) {
+    if (sn === 0) return fail("proof is longer than the tree allows", steps, seeded);
+    if (odd(fn) || fn === sn) {
+      fr = hashChildren(c, fr);
+      sr = hashChildren(c, sr);
+      steps.push({ hash: c, role: "both", side: "left", oldAfter: fr, newAfter: sr });
+      if (!odd(fn)) {
+        while (!odd(fn) && fn !== 0) {
+          fn = half(fn);
+          sn = half(sn);
+        }
+      }
+    } else {
+      sr = hashChildren(sr, c);
+      steps.push({ hash: c, role: "new", side: "right", oldAfter: fr, newAfter: sr });
+    }
+    fn = half(fn);
+    sn = half(sn);
+  }
+  if (sn !== 0) return fail("proof is shorter than the tree needs", steps, seeded);
+  const oldOk = equalHash(fr, oldRoot);
+  const newOk = equalHash(sr, newRoot);
+  return {
+    ok: oldOk && newOk,
+    seededWithOldRoot: seeded,
+    steps,
+    rebuiltOld: fr,
+    rebuiltNew: sr,
+    reason: oldOk && newOk ? undefined : !oldOk ? "rebuilt old root differs from the anchored old root" : "rebuilt new root differs from the anchored new root",
+  };
+}
+
 export function toHex(h: Uint8Array): string {
   return Buffer.from(h).toString("hex");
 }

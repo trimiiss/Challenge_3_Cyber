@@ -27,6 +27,7 @@ import type {
   VerifyLogReport,
 } from "./types";
 import { verifyProfile } from "./verify-profile";
+import { mapLimit } from "./prefetch";
 
 export interface VerifyLogOptions {
   chain: ChainSource;
@@ -115,8 +116,10 @@ export async function verifyLog(opts: VerifyLogOptions): Promise<VerifyLogReport
   // ------------------------------------------------ C. pinpoint with the anchored batches
   const referenceEvents: (VulaEvent | undefined)[] = [];
   if (broken.length > 0 && opts.batches) {
-    for (const a of authentic) {
-      const bytes = await opts.batches.getBatch(a.payload.batch.uri);
+    const batchSource = opts.batches;
+    const fetched = await mapLimit(authentic, 6, (a) => batchSource.getBatch(a.payload.batch.uri));
+    for (const [i, a] of authentic.entries()) {
+      const bytes = fetched[i];
       if (!bytes) {
         findings.push({ code: "batch_missing", severity: "warning", layer: LAYER, version: a.version,
           message: `Batch for TAR version ${a.version} is not available; cannot pinpoint leaves ${a.payload.batch.fromIndex}..${a.payload.batch.toIndex}` });
