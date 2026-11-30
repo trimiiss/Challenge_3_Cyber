@@ -8,12 +8,14 @@ import { formatTarId } from "./tar-id";
  *   dcap-local  open-source DCAP.Web (synchronous: POST waits for the contract deployment)
  *   gateway     hosted Compellio Gateway Registry API (asynchronous: poll the receipt until the TAR id appears)
  *   mock        in-memory, unit tests only
+ *   direct-chain  emergency fallback: push(checksum) straight to the existing TAR contract with the owner key,
+ *               bypassing the Registry API (direct-chain.ts). Updates only; TAR creation needs DCAP.Web.
  *
  * Payloads are always sent as their RFC 8785 (JCS) text. DCAP.Web hashes the raw request body
  * (SHA-256 of JsonDocument.RootElement.ToString()), so sending JCS bytes makes the on-chain checksum
  * equal SHA-256(JCS(payload)), which is the rule every verifier uses.
  */
-export type RegistryMode = "dcap-local" | "gateway" | "mock";
+export type RegistryMode = "dcap-local" | "gateway" | "mock" | "direct-chain";
 
 export const GATEWAY_DEFAULT_URL = "https://registry.api.gateway.compellio.com/";
 
@@ -61,6 +63,9 @@ export interface RegistryConfig {
   timeoutMs?: number;
   /** Injected fetch (tests). */
   fetch?: typeof fetch;
+  /** direct-chain only: chain RPC and the TAR owner key (the same key DCAP.Web signs with). */
+  rpcUrl?: string;
+  privateKey?: string;
 }
 
 export class RegistryError extends Error {
@@ -76,8 +81,8 @@ export class RegistryError extends Error {
 
 export function registryConfigFromEnv(env: NodeJS.ProcessEnv = process.env): RegistryConfig {
   const mode = (env.REGISTRY_MODE ?? "dcap-local") as RegistryMode;
-  if (!["dcap-local", "gateway", "mock"].includes(mode)) {
-    throw new Error(`REGISTRY_MODE must be dcap-local | gateway | mock, got ${JSON.stringify(mode)}`);
+  if (!["dcap-local", "gateway", "mock", "direct-chain"].includes(mode)) {
+    throw new Error(`REGISTRY_MODE must be dcap-local | gateway | mock | direct-chain, got ${JSON.stringify(mode)}`);
   }
   return {
     mode,
@@ -85,6 +90,8 @@ export function registryConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Reg
     apiKey: env.GATEWAY_API_KEY || undefined,
     network: env.GATEWAY_NETWORK || undefined,
     issuerDomain: env.GATEWAY_ISSUER_DOMAIN || undefined,
+    rpcUrl: env.CHAIN_RPC_URL || undefined,
+    privateKey: env.DIRECT_PRIVATE_KEY || env.DCAP_PRIVATE_KEY || undefined,
   };
 }
 
@@ -101,7 +108,20 @@ export function createRegistryClient(cfg: RegistryConfig): RegistryClient {
     }
     case "mock":
       return new MockRegistryClient();
+    case "direct-chain": {
+      if (!cfg.privateKey || !/^0x[0-9a-fA-F]{64}$/.test(cfg.privateKey)) {
+        throw new Error("direct-chain mode needs DIRECT_PRIVATE_KEY: the TAR owner key, i.e. DCAP_PRIVATE_KEY from infra/.env");
+      }
+      if (!directChainFactory) throw new Error("direct-chain mode: import @vula/compellio (index) to register it");
+      return directChainFactory(cfg.rpcUrl ?? "http://localhost:8545", cfg.privateKey as Hex);
+    }
   }
+}
+
+/** Set by direct-chain.ts via the package index (keeps registry.ts free of a circular import). */
+let directChainFactory: ((rpcUrl: string, privateKey: Hex) => RegistryClient) | null = null;
+export function registerDirectChain(factory: (rpcUrl: string, privateKey: Hex) => RegistryClient): void {
+  directChainFactory = factory;
 }
 
 /** Polls GET /tarId/{receipt} until the TAR id appears (Gateway registrations are asynchronous). */

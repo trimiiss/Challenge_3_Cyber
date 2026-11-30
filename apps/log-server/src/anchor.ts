@@ -23,6 +23,7 @@ import {
   type TarReader,
 } from "@vula/compellio";
 import type { BatchStore } from "./batches";
+import { checkpointDue } from "./cadence";
 import type { LogService } from "./log";
 import type { CheckpointRow, Store } from "./store";
 
@@ -90,6 +91,8 @@ export class Anchorer {
       logId: string;
       rpcUrl: string;
       intervalMs: number;
+      /** fast path for grade/role changes (cadence.ts); 0 or undefined = off */
+      fastMs?: number;
     },
   ) {}
 
@@ -133,9 +136,14 @@ export class Anchorer {
     if (last && (await this.foreignVersions(last))) return;
     const size = this.deps.log.size;
     if (size === 0 || size <= (last?.tree_size ?? 0)) return; // nothing new: no checkpoint (heartbeats keep it moving)
-    if (Date.now() - this.lastCheckpointAt < this.deps.intervalMs) return;
+    const cadence = checkpointDue({
+      now: Date.now(), lastCheckpointAt: this.lastCheckpointAt, intervalMs: this.deps.intervalMs, fastMs: this.deps.fastMs ?? 0,
+      events: this.deps.log.events, coveredSize: last?.tree_size ?? 0,
+    });
+    if (!cadence.due) return;
     if (!(await this.ensureProfile())) return;
     this.lastCheckpointAt = Date.now();
+    if (cadence.reason === "priority") console.log("[checkpoint] grade/role change waiting: sealing it now (fast path)");
     const row = await this.createCheckpoint(last, size);
     await this.anchor(row);
   }
@@ -298,7 +306,9 @@ export class Anchorer {
           throw new Error(`chain has ${total} versions but next checkpoint is seq ${row.seq}`);
         } else {
           const rec = await registry.update(this.tar.tarId, row.payload);
-          console.log(`[anchor] PUT ${this.tar.tarId} -> registry receipt ${rec.receipt}`);
+          console.log(registry.mode === "direct-chain"
+            ? `[anchor] direct push(checksum) to ${this.tar.tarId} (Registry API bypassed) -> tx ${rec.receipt}`
+            : `[anchor] PUT ${this.tar.tarId} -> registry receipt ${rec.receipt}`);
         }
       }
       const log = await this.reader!.waitForChecksum(checksum, { fromBlock, timeoutMs: 180_000 });

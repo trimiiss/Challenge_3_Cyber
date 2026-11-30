@@ -23,9 +23,19 @@ export const etherlinkShadownet = defineChain({
   testnet: true,
 });
 
+/** Etherlink mainnet (production target; chain id and 1 gwei gas price checked against the public RPC 2026-11-30). */
+export const etherlinkMainnet = defineChain({
+  id: 42793,
+  name: "Etherlink Mainnet",
+  nativeCurrency: { name: "Tez", symbol: "XTZ", decimals: 18 },
+  rpcUrls: { default: { http: ["https://node.mainnet.etherlink.com"] } },
+  blockExplorers: { default: { name: "Etherlink Explorer", url: "https://explorer.etherlink.com" } },
+});
+
 const KNOWN: Record<number, Chain> = {
   [hardhatLocal.id]: hardhatLocal,
   [etherlinkShadownet.id]: etherlinkShadownet,
+  [etherlinkMainnet.id]: etherlinkMainnet,
 };
 
 export function chainById(id: number): Chain | undefined {

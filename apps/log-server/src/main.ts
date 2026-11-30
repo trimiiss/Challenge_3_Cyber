@@ -18,7 +18,7 @@ const registry = createRegistryClient(registryConfigFromEnv());
 const batches = new BatchStore(config.supabaseUrl, config.supabaseKey, config.serviceEmail, config.servicePassword);
 const anchorer = new Anchorer({
   store, log, registry, batches, signer,
-  logId: config.logId, rpcUrl: config.rpcUrl, intervalMs: config.checkpointIntervalMs,
+  logId: config.logId, rpcUrl: config.rpcUrl, intervalMs: config.checkpointIntervalMs, fastMs: config.checkpointFastMs,
 });
 
 // Public payload mirror (vula-tar bucket): what on-chain dataUri points to on testnet. Never blocks anchoring.
@@ -79,7 +79,7 @@ const app = buildServer({
   watchdog: () => ({ gapOpen, lastHeartbeatAt: log.lastHeartbeatAt ? new Date(log.lastHeartbeatAt).toISOString() : null }),
 });
 await app.listen({ port: config.port, host: "0.0.0.0" });
-console.log(`[vula] log server on :${config.port}, checkpoint every ${config.checkpointIntervalMs / 1000} s`);
+console.log(`[vula] log server on :${config.port}, checkpoint every ${config.checkpointIntervalMs / 1000} s${config.checkpointFastMs > 0 ? `, grade/role changes within ${config.checkpointFastMs / 1000} s` : ""}`);
 console.log(`[vula] public TAR payload mirror: ${publicMirrorPrefix(config.supabaseUrl)} (set DCAP_URI_PREFIX to this on testnet)`);
 
 // The anchorer gates itself: new checkpoints at most once per interval, failed anchors on their own backoff.

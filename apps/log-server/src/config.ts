@@ -12,6 +12,8 @@ export const config = {
   ingestToken: requireEnv("VULA_INGEST_TOKEN"),
   /** Checkpoint cadence: 1 min locally, 5 min on testnet (CLAUDE.md §7.3). */
   checkpointIntervalMs: num("CHECKPOINT_INTERVAL_MS", 60_000),
+  /** Grade/role changes are sealed after at most this long instead of a full interval (0 = off). */
+  checkpointFastMs: num("CHECKPOINT_FAST_MS", 15_000),
   /** No heartbeat for this long = alert. Default 2.5 × the 60 s heartbeat interval. */
   heartbeatGapMs: num("HEARTBEAT_GAP_MS", 150_000),
   rpcUrl: process.env.CHAIN_RPC_URL || "http://localhost:8545",
