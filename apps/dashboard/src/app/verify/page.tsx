@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUp, ExternalLink, FileSearch, Loader2, ShieldCheck, ShieldX } from "lucide-react";
+import { ArrowUp, Download, ExternalLink, FileSearch, Loader2, ShieldCheck, ShieldX } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "@/components/auth";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Mono } from "@/components/ui";
@@ -19,6 +19,7 @@ interface Report {
   anchor: { version: number; seq: number; treeSize: number; rootHash: string; issuedAt: string } | null;
   firstSealedIn: { version: number; issuedAt: string } | null;
   steps: Step[];
+  proof: string[];
   computedRoot: string | null;
   changes?: { path: string; before: unknown; after: unknown }[];
   anchorTx: { txHash: string; explorer: string | null } | null;
@@ -108,6 +109,7 @@ function Result({ r }: { r: Report }) {
                 {r.ok ? "Included in the anchored log" : r.status === "not_anchored" ? "Captured, not sealed yet" : "Proof FAILED"}
               </div>
               <p className="mt-1 text-sm text-muted">{r.message}</p>
+              {r.ok && <ProofDownload r={r} />}
             </div>
           </div>
           {(r.changes ?? []).length > 0 && (
@@ -200,5 +202,29 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
       <dd className="mt-0.5 break-all">{children}</dd>
     </div>
+  );
+}
+
+/**
+ * The portable "Vula proof" (same JSON as `vula verify-event --bundle`): event + inclusion proof. Whoever receives it
+ * checks it with nothing but a chain RPC in the public browser verifier (apps/web-verifier).
+ */
+function ProofDownload({ r }: { r: Report }) {
+  function download() {
+    const bundle = {
+      "@type": "VulaInclusionProof", v: 1, tarId: r.tarId, tarVersion: r.anchor!.version, treeSize: r.anchor!.treeSize,
+      rootHash: r.anchor!.rootHash, leafIndex: r.index, event: r.event, proof: r.proof, issuedAt: r.anchor!.issuedAt,
+    };
+    const url = URL.createObjectURL(new Blob([`${JSON.stringify(bundle, null, 2)}\n`], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vula-proof-leaf-${r.index}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  return (
+    <Button variant="outline" className="mt-3" onClick={download}>
+      <Download className="h-4 w-4" /> Download Vula proof (verifiable by anyone, chain only)
+    </Button>
   );
 }

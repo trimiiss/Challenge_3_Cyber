@@ -3,6 +3,7 @@ import { Activity, Anchor, Database, ExternalLink, HeartPulse, Link2 } from "luc
 import type { ReactNode } from "react";
 import { AlertsFeed } from "@/components/alerts-feed";
 import { AttackPanel } from "@/components/attack-panel";
+import { TamperDemo } from "@/components/tamper-demo";
 import { useLive } from "@/components/live";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Mono } from "@/components/ui";
 import { ago, short } from "@/lib/utils";
@@ -44,6 +45,8 @@ export default function OverviewPage() {
           tone={healthy ? "ok" : "bad"}
           sub={ls ? `heartbeat ${ago(ls.heartbeat.lastHeartbeatAt)} · ${data.alerts.critical} critical alerts (24 h)` : "start the log server"} />
       </div>
+
+      <TamperDemo />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_440px]">
         <div className="space-y-6">

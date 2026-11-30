@@ -67,7 +67,7 @@ async function capturedAuditCursor(sql: Sql): Promise<number> {
 }
 
 /** The latest anchored grade event in vula.leaves (the evidence the insider wants to change). */
-async function anchoredGradeLeaf(sql: Sql): Promise<{ index: number; event: VulaEvent }> {
+export async function anchoredGradeLeaf(sql: Sql): Promise<{ index: number; event: VulaEvent }> {
   const rows = await sql<{ index: number; event: VulaEvent }[]>`
     select index, event from vula.leaves
     where event ->> 'action' in ('grade.create', 'grade.update')
@@ -337,6 +337,16 @@ export const ATTACKS: Attack[] = [
     },
   },
 ];
+
+/**
+ * Demo only (dashboard "Undo" after the live tamper demo): puts a leaf back exactly as captured, so the same
+ * TAR keeps verifying without a `pnpm demo:reset`. The verifier never trusts this: it re-checks against the chain.
+ */
+export async function restoreLeaf(sql: Sql, leaf: { index: number; event: VulaEvent }): Promise<void> {
+  await sql`
+    update vula.leaves set event = ${sql.json(leaf.event as never)}, leaf_hash = ${Buffer.from(eventLeafHash(leaf.event))}
+    where index = ${leaf.index}`;
+}
 
 export function findAttack(id: string): Attack {
   const a = ATTACKS.find((x) => x.id === id);

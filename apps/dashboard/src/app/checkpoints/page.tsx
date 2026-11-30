@@ -1,5 +1,6 @@
 "use client";
 import { ExternalLink } from "lucide-react";
+import { ConsistencyCard } from "@/components/consistency-card";
 import { useLive } from "@/components/live";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Mono } from "@/components/ui";
 import { ago, short } from "@/lib/utils";
@@ -11,7 +12,10 @@ interface Row {
 
 export default function CheckpointsPage() {
   const { data, error } = useLive<Row[]>("/api/checkpoints", ["checkpoints"], 15_000);
+  const versions = (data ?? []).filter((r) => r.status === "anchored" && r.tar_version !== null).map((r) => r.tar_version!);
   return (
+    <div className="space-y-6">
+    <ConsistencyCard versions={versions} />
     <Card>
       <CardHeader>
         <CardTitle>Checkpoints timeline · one TAR version each</CardTitle>
@@ -55,5 +59,6 @@ export default function CheckpointsPage() {
         </table>
       </CardContent>
     </Card>
+    </div>
   );
 }
