@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vula · public verifier</title>
+<meta name="description" content="Verify a Vula tamper-evident audit log or one event, in your browser, trusting nothing but the blockchain.">
+<style>
+:root {
+  --bg: #0b1120; --panel: #111a2e; --panel2: #16213a; --line: #24314f; --ink: #e6ebf5; --muted: #93a1bd;
+  --brand: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; }
+code { font: 0.86em ui-monospace, "Cascadia Code", Consolas, monospace; color: #dbe4f3; word-break: break-all; }
+a { color: var(--brand); }
+header { border-bottom: 1px solid var(--line); background: #0d1528; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+header .wrap { display: flex; align-items: center; gap: 14px; padding: 16px 24px; }
+.logo { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.logo span { color: var(--brand); }
+.tagline { color: var(--muted); }
+main { padding: 24px 0 60px; }
+.intro { color: var(--muted); max-width: 860px; }
+.intro b { color: var(--ink); }
+.tabs { display: flex; gap: 6px; margin: 20px 0 0; }
+.tabs button { background: none; border: 1px solid var(--line); border-bottom: none; color: var(--muted); padding: 10px 18px; border-radius: 10px 10px 0 0; font: inherit; font-weight: 600; cursor: pointer; }
+.tabs button.active { background: var(--panel); color: var(--ink); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 0 12px 12px 12px; padding: 20px; }
+label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 4px; }
+input, textarea { width: 100%; background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font: 13px ui-monospace, Consolas, monospace; }
+input:focus, textarea:focus { outline: none; border-color: var(--brand); }
+.row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; align-items: end; }
+button.primary, button.ghost, button.small { font: inherit; font-weight: 700; border-radius: 8px; cursor: pointer; }
+button.primary { background: var(--brand); color: #041019; border: 0; padding: 10px 18px; }
+button.ghost { background: none; color: var(--ink); border: 1px solid var(--line); padding: 9px 14px; }
+button.danger { color: var(--bad); border-color: rgba(248,113,113,.5); }
+button.small { background: rgba(56,189,248,.1); color: var(--brand); border: 1px solid rgba(56,189,248,.35); padding: 3px 9px; font-size: 12px; font-weight: 600; }
+button:disabled { opacity: .5; cursor: wait; }
+.hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.bad { color: var(--bad); }
+.bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--brand); transition: width .2s; }
+.verdict { margin: 20px 0 14px; padding: 18px 20px; border-radius: 12px; border: 2px solid; }
+.verdict.ok { border-color: var(--ok); background: rgba(52,211,153,.08); }
+.verdict.bad { border-color: var(--bad); background: rgba(248,113,113,.1); animation: flash 1.2s ease-out; }
+@keyframes flash { 0% { background: rgba(248,113,113,.45); } 100% { background: rgba(248,113,113,.1); } }
+.verdict .big { font-size: 22px; font-weight: 800; }
+.verdict.ok .big { color: var(--ok); }
+.verdict.bad .big { color: var(--bad); }
+.verdict p { margin: 6px 0 0; color: var(--muted); }
+.verdict ul { margin: 8px 0 0; padding-left: 18px; }
+.tag { display: inline-block; font: 600 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 5px; background: rgba(248,113,113,.15); }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 18px; font-size: 14px; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; }
+h3 { margin: 22px 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { position: sticky; top: 0; background: var(--panel2); text-align: left; font-weight: 600; color: var(--muted); padding: 8px 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+td { padding: 7px 10px; border-top: 1px solid rgba(36,49,79,.7); white-space: nowrap; }
+tr.bad-row td { background: rgba(248,113,113,.1); }
+.card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+.card h3 { margin-top: 0; color: var(--ink); }
+.cons { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 14px; margin-top: 12px; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.colhead { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.node { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; }
+.node .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.node.anchor { border-color: rgba(56,189,248,.6); background: rgba(56,189,248,.07); }
+.node.good { border-color: var(--ok); background: rgba(52,211,153,.08); }
+.node.badn { border-color: var(--bad); background: rgba(248,113,113,.12); }
+.node.leaf { border-color: rgba(56,189,248,.6); }
+.node.wide { text-align: center; }
+.step { display: flex; gap: 10px; align-items: center; border-radius: 8px; padding: 5px 10px; border: 1px solid var(--line); }
+.step .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; min-width: 104px; }
+.step.seed .k { color: var(--brand); }
+.step.both .k { color: var(--ok); }
+.step.new .k { color: var(--warn); }
+.result { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-weight: 700; }
+.result.ok { color: var(--ok); background: rgba(52,211,153,.08); }
+.result.bad { color: var(--bad); background: rgba(248,113,113,.12); }
+.pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.node.sib { background: var(--panel); }
+.arrow { text-align: center; color: var(--muted); }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.how { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.how div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; color: var(--muted); font-size: 14px; }
+.how b { color: var(--ink); display: block; margin-bottom: 4px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 30px; }
+@media (max-width: 860px) { .row, .cons, .how { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">Vula <span>verifier</span></div>
+  <div class="tagline">tamper-evident audit trail · anchored on Compellio TARs</div>
+</div></header>
+<main class="wrap">
+  <p class="intro">
+    Check a Vula audit log yourself, <b>in this browser, with nothing installed</b>. The page reads the log's
+    <b>Compellio TAR</b> straight from a public blockchain RPC and re-checks every anchored checkpoint: SHA-256 of
+    the payload = checksum on-chain, Ed25519 signature, link to the previous checkpoint, and the RFC 6962 proof that
+    the log only ever grew. Payloads are fetched from wherever the TAR's on-chain <code>dataUri</code> points and are
+    treated as untrusted. No Vula server is involved.
+  </p>
+
+  <div class="tabs">
+    <button data-tab="log-panel" class="active">Verify a log (TAR id)</button>
+    <button data-tab="event-panel">Verify one event (Vula proof)</button>
+  </div>
+
+  <section id="log-panel" class="panel">
+    <form id="log-form" class="row">
+      <div><label for="tar">TAR id of the log</label><input id="tar" spellcheck="false" autocomplete="off"></div>
+      <div><label for="rpc">Chain RPC (empty = public default)</label><input id="rpc" spellcheck="false" autocomplete="off" placeholder="auto from chain id"></div>
+      <button id="verify-log" class="primary" type="submit">Verify log</button>
+    </form>
+    <p class="hint">Pre-filled with the demo log anchored on Etherlink Shadownet testnet. Any Vula TAR id works.</p>
+    <div id="log-result"></div>
+  </section>
+
+  <section id="event-panel" class="panel" hidden>
+    <label for="bundle">Paste a Vula proof (JSON exported by <code>vula verify-event --bundle</code> or the dashboard)</label>
+    <textarea id="bundle" rows="9" spellcheck="false" placeholder='{"@type":"VulaInclusionProof","v":1,"tarId":"urn:tar:eip155.…","tarVersion":…,"leafIndex":…,"event":{…},"proof":[…]}'></textarea>
+    <div class="buttons">
+      <button id="verify-event" class="primary">Verify event</button>
+      <button id="sample" class="ghost">Load sample (a real grade change)</button>
+      <button id="sample-tampered" class="ghost danger">Load sample with the grade changed to 10</button>
+    </div>
+    <p class="hint">The event is hashed exactly as the log hashed it and walked up its Merkle proof. The result must equal the root inside a checkpoint whose checksum is on-chain, so changing a single character of the event makes it fail.</p>
+    <div id="event-result"></div>
+  </section>
+
+  <div class="how">
+    <div><b>1 · The chain is the only trust anchor</b>Every few minutes Vula signs its Merkle root and pushes SHA-256 of that checkpoint as a new version of one Compellio TAR. Old versions can never change.</div>
+    <div><b>2 · Everything else is re-checked</b>Payloads, roots, proofs and events come from untrusted hosts. They are only accepted if they hash to what the chain holds.</div>
+    <div><b>3 · Same code as the CLI</b>This page runs <code>@vula/verifier</code>, the code behind <code>vula verify-log --chain-only</code>, bundled with audited @noble crypto.</div>
+  </div>
+  <footer>Vula · BlockJump Open Innovation Challenges 2026, Challenge 03 (Cybersecurity). Runs entirely client-side.</footer>
+</main>
+<script>/*VULA_CONFIG*/</script>
+<script>/*VULA_APP*/</script>
+</body>
+</html>

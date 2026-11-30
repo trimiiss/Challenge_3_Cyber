@@ -1,0 +1,53 @@
+{
+  "@type": "VulaInclusionProof",
+  "v": 1,
+  "tarId": "urn:tar:eip155.127823:6a993a937dd8bc469e48dc2bcf327ef5c9d3f927",
+  "tarVersion": 57,
+  "treeSize": 912,
+  "rootHash": "617ecaa3b36b554f01e4a8797a009c8e8afbf5f913dead23a64a2ae8025ff8ec",
+  "leafIndex": 28,
+  "event": {
+    "v": 1,
+    "source": "supabase.app_audit",
+    "sourceId": "974",
+    "seq": 29,
+    "occurredAt": "2026-11-27T18:21:48.190Z",
+    "capturedAt": "2026-11-27T18:22:05.799Z",
+    "actor": "db:uibm_admin",
+    "action": "grade.create",
+    "target": "app.grades:35a25c6d-3188-4e53-a10f-631f3f440167",
+    "data": {
+      "id": 974,
+      "op": "INSERT",
+      "new": {
+        "id": "35a25c6d-3188-4e53-a10f-631f3f440167",
+        "grade": 6,
+        "course_id": "4574be7e-9510-45ec-bb63-1c66b58da023",
+        "student_id": "271f8f40-78f0-42bd-94ad-4d94b8881535",
+        "updated_at": "2026-11-27T18:21:46.707679+00:00",
+        "updated_by": "e02fc274-6dfc-4171-9e4e-af71425260fa"
+      },
+      "old": null,
+      "txid": 3095,
+      "actor": null,
+      "rowPk": "35a25c6d-3188-4e53-a10f-631f3f440167",
+      "table": "app.grades",
+      "dbUser": "uibm_admin",
+      "occurredAt": "2026-11-27T18:21:48.190Z"
+    },
+    "dataSha256": "9776e599a521eee2c8049027139acc431bad4e1e3a0e404b46076c31514b2df9"
+  },
+  "proof": [
+    "d206720d2b3e398580c71cf008253d6c3566226904a74899e653931ac8ea3270",
+    "2a7221f29c8bdb6506bcb00537c442a8e991a4d455f87ad7634febb94fbfe782",
+    "78ef70769a83ba69a8d06ed9e18583e761d07e62db0dee28ce456e83c2e7560f",
+    "645bebcbe3beca1ae2ed19920f74e4c7c732676178b690d53f6dd4ab84155f3a",
+    "02a0416aa6b700f092f249bb22d477761a32e93579bc535bb969882db8d32257",
+    "48a96d2adf8b9a76fc439154688b836f9755a3744bfd28c1fcc3bcc1f094c676",
+    "124d4e872e861a7fab958ea1ed2f2101261d80b987eb3acb41ad8e5f3b85b6e2",
+    "77326bcbb1a682719362d8524b3dfb997c6bee0d68277957240159d003d04d6b",
+    "5eac2c232b1935cb1bb1e3481e525b16db41c4828970a2b9697656a8654e8335",
+    "b26ec07935751b5f4f7e9f6f69e50662a601edd87e5c5ac79e671d9f15e3a690"
+  ],
+  "issuedAt": "2026-11-27T23:08:46.650Z"
+}

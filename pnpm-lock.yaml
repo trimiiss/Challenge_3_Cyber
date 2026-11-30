@@ -169,6 +169,34 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  apps/web-verifier:
+    dependencies:
+      '@vula/compellio':
+        specifier: workspace:*
+        version: link:../../packages/compellio
+      '@vula/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@vula/merkle':
+        specifier: workspace:*
+        version: link:../../packages/merkle
+      '@vula/verifier':
+        specifier: workspace:*
+        version: link:../../packages/verifier
+    devDependencies:
+      '@noble/curves':
+        specifier: 1.9.7
+        version: 1.9.7
+      '@noble/hashes':
+        specifier: 1.8.0
+        version: 1.8.0
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      viem:
+        specifier: 2.57.16
+        version: 2.57.16(typescript@5.9.3)(zod@4.6.7)
+
   attacks:
     dependencies:
       '@vula/compellio':

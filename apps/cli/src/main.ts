@@ -5,6 +5,7 @@
  *                     (--chain-only: the anchored checkpoints alone, for outsiders: no database, no .env)
  *   vula reconcile    log vs source: captured events vs what Supabase holds today
  *   vula verify-event inclusion proof of one event against the latest anchored root, with the proof path
+ *                     (--bundle: export it as a portable Vula proof for the browser verifier)
  *   vula watch        both, every N seconds; new findings become dashboard alerts
  *   vula keygen       new Ed25519 checkpoint signing key
  * Exit code ≠ 0 on any critical finding. --json for machine output.
@@ -13,7 +14,8 @@ import { Command } from "commander";
 import { generateSigningKey } from "@vula/core";
 import { reportFindings } from "@vula/verifier/sources";
 import type { ChainOnlyReport, Finding, ReconcileReport, VerifyEventReport, VerifyLogReport } from "@vula/verifier";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { proofBundleFromReport } from "@vula/verifier";
 import {
   auditorDb,
   closeAuditorDb,
@@ -190,12 +192,20 @@ program
   .option("--payloads <source>", "datauri | db", "datauri")
   .option("--pubkey <base64>", "pin the expected checkpoint signing key")
   .option("--json", "machine-readable output")
-  .action(async (o: AuditOptions & { id?: string; event?: string; json?: boolean }) => {
+  .option("--bundle <file>", "write a portable Vula proof (event + inclusion proof) that anyone can check with only a chain RPC, e.g. in the browser verifier")
+  .action(async (o: AuditOptions & { id?: string; event?: string; json?: boolean; bundle?: string }) => {
     if (!o.id && !o.event) throw new Error("pass --id <leafIndex|sourceId> or --event <file>");
     const selector = o.event ? { event: JSON.parse(readFileSync(o.event, "utf8")) as unknown } : parseEventSelector(o.id!);
     const r = await runVerifyEvent(selector, o);
     if (o.json) console.log(JSON.stringify(r, null, 2));
     else printVerifyEvent(r);
+    if (o.bundle) {
+      const b = proofBundleFromReport(r);
+      if (b) {
+        writeFileSync(o.bundle, `${JSON.stringify(b, null, 2)}\n`);
+        if (!o.json) console.log(`Vula proof written to ${o.bundle} (verify it with only a chain RPC: browser verifier, tab "Verify one event")\n`);
+      } else if (!o.json) console.log("No Vula proof written: the event is not included in an anchored checkpoint.\n");
+    }
     process.exitCode = r.ok ? 0 : 1;
   });
 
