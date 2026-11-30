@@ -1,6 +1,6 @@
 /**
  * Builds the public verifier into ONE self-contained file: dist/index.html (inline JS + CSS, no external requests
- * except the chain RPC and the TAR's dataUri). Open it from disk or serve it from any static host (GitHub Pages).
+ * except the chain RPC and the TAR's dataUri). Open it straight from disk.
  *
  *   pnpm --filter @vula/web-verifier build
  *   VULA_DEFAULT_TAR=urn:tar:eip155.… to change the pre-filled TAR id

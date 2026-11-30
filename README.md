@@ -10,10 +10,10 @@ Every minute the audit log's Merkle root is signed and anchored as a new version
 Asset Record) on a blockchain, and an independent verifier checks everything straight from the chain.
 
 **▶ Demo video (2 min):** _link added at submission_ · **🔎 Verify it yourself, nothing to install:**
-[public browser verifier](https://trimiiss.github.io/Challenge_3_Cyber/) ·
-[a forged grade, caught](https://trimiiss.github.io/Challenge_3_Cyber/?sample=tampered)
+the browser verifier, one HTML file (`pnpm web-verifier:build`, then open `apps/web-verifier/dist/index.html`;
+`?sample=tampered` shows a forged grade being caught)
 
-[![The public browser verifier checking 60 checkpoints anchored on Etherlink Shadownet, with the RFC 6962 append-only proof between the last two](docs/figures/web-verifier-log.png)](https://trimiiss.github.io/Challenge_3_Cyber/)
+[![The public browser verifier checking 60 checkpoints anchored on Etherlink Shadownet, with the RFC 6962 append-only proof between the last two](docs/figures/web-verifier-log.png)](docs/figures/web-verifier-log.png)
 
 ```
 UIBM Grades app ─► Supabase (triggers → app_audit.events) ─► collector ─► log server (RFC 6962 Merkle tree)
@@ -32,8 +32,8 @@ https://shadownet.explorer.etherlink.com/address/0x6a993a937dd8bc469e48dc2bcf327
 
 Anyone can verify it with no credentials (payloads come from the public mirror the TAR's `dataUri` points to):
 
-- **In the browser:** open the [public verifier](https://trimiiss.github.io/Challenge_3_Cyber/) (or
-  `apps/web-verifier/dist/index.html` from disk after `pnpm web-verifier:build`). It runs the same `@vula/verifier`
+- **In the browser:** run `pnpm web-verifier:build` and open
+  `apps/web-verifier/dist/index.html` straight from disk (no server needed). It runs the same `@vula/verifier`
   code as the CLI and trusts only the public Etherlink RPC. Tab *Verify one event* checks a portable **Vula proof**
   (an event + its Merkle inclusion proof, exported with `vula verify-event --bundle` or from the dashboard).
 - **From the command line:**
@@ -98,7 +98,7 @@ insider attack and the verifier that catches it (red alert in real time). `pnpm 
 | `pnpm test` | unit tests: Merkle (RFC 6962 + 196 transparency-dev vectors), core, registry client, verifier |
 | `pnpm testnet wallet\|status\|use\|local` | testnet-only wallet for DCAP.Web, its Shadownet balance, switch the whole stack to Etherlink Shadownet (5-min checkpoints) or back to Hardhat |
 | `pnpm anchor:report` | live numbers of the current anchoring run (checkpoints vs chain, latency, gas per `push`, explorer links) and the report's "Live numbers" sentence; exit ≠ 0 until ≥ 50 checkpoints are anchored |
-| `pnpm web-verifier:build` | builds the public browser verifier into one static file, `apps/web-verifier/dist/index.html` (published by `.github/workflows/pages.yml`) |
+| `pnpm web-verifier:build` | builds the public browser verifier into one static file, `apps/web-verifier/dist/index.html` |
 | `pnpm m0:smoke` | Registry API round trip: create TAR, push version, read both checksums on-chain |
 | `pnpm vula verify-log [--tar <id>] [--rpc <url>] [--json]` | walk every TAR version on-chain, verify payload hash, signature, links, consistency proofs, stored leaves vs anchored roots |
 | `pnpm vula reconcile [--json]` | captured events vs Supabase today: deleted / modified / unexplained rows |

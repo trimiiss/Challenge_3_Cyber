@@ -37,7 +37,7 @@ nothing is sent if the key is not the owner).
 ## B. Nothing installed: the public browser verifier
 
 `apps/web-verifier` builds into one static HTML file (`pnpm web-verifier:build` → `apps/web-verifier/dist/index.html`),
-published to GitHub Pages by `.github/workflows/pages.yml`. It verifies the Shadownet TAR
+opened straight from disk (no hosting). It verifies the Shadownet TAR
 `urn:tar:eip155.127823:6a993a937dd8bc469e48dc2bcf327ef5c9d3f927` (60 checkpoints) with nothing but the public
 Etherlink RPC, and shows:
 - every checkpoint ✅ and the RFC 6962 append-only proof between consecutive versions;

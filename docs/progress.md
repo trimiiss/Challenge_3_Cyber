@@ -13,8 +13,8 @@
 - **Public browser verifier** `apps/web-verifier`: one static HTML file (esbuild, node:crypto → @noble shim) running
   the same `verifyLogChainOnly` + new `verifyProofBundle` code against the public RPC. Verified headless against
   Shadownet: ✅ 60 checkpoints; sample event ✅; same event with grade → 10 (hash recomputed) ❌ at the Merkle proof.
-  `vula verify-event --bundle` and the dashboard Verify page export a portable "Vula proof". GitHub Pages workflow
-  `.github/workflows/pages.yml` (needs Settings → Pages → Source: GitHub Actions).
+  `vula verify-event --bundle` and the dashboard Verify page export a portable "Vula proof".
+  Not hosted (no GitHub Pages): built locally with `pnpm web-verifier:build`, opened from disk.
 - **Threat model "Known limits"** L1 window before anchor (measured), L2 signing-key holder before first anchor
   (known limit; witness/2-of-2 designed for production), L3 Registry API dependency. **Fast path:** grade/role changes
   are checkpointed within 15 s (`CHECKPOINT_FAST_MS`, `apps/log-server/src/cadence.ts`).
@@ -26,7 +26,7 @@
   Etherlink mainnet (42793, 1 gwei) in `chains.ts`. Tests 327 → 348, typecheck clean, dashboard builds.
 
 ### Next (team)
-- Push, then enable GitHub Pages (Source: GitHub Actions), set the repo description/topics/website, add the video link.
+- Push, set the repo description/topics, add the video link.
 - Re-sync the DOCX report (§5 browser verifier sentence, §6 limits) from `docs/poc-report-draft.md`.
 
 ## 2026-11-28: BCBCTI hand-off fixed on Shadownet
