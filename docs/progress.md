@@ -1,5 +1,28 @@
 # Progress log
 
+## 2026-12-02: DCAP.Web upgraded v0.0.5 -> v0.0.9
+
+- Compellio announced the PUT fix in v0.0.8 (v0.0.9 = `latest`, multi-arch). `infra/docker-compose.yml` now pins
+  `dcap-web:v0.0.9` for both registry services.
+- `pnpm m0:smoke` PASSED against v0.0.9 on Etherlink Shadownet (POST + PUT, 2 versions, checksums match). New TAR ids
+  carry `0x`; `parseTarId` handles both. Smoke test created one extra throwaway TAR on Shadownet
+  (`0x98f7aa38bb1ecd290fd8f4954abf06be310f13bf`), unrelated to the demo TAR.
+- Report DOCX/PDF, README, architecture, threat model and compellio-notes 1.6 updated. The 50-checkpoint run was made on
+  v0.0.5; the report says so.
+- Full stack on v0.0.9 + Shadownet ✅: `pnpm demo:reset` created a new TAR through v0.0.9 POST
+  (`urn:tar:eip155.127823:0xfdb2b7fffbae1d7debec4ac9fcf7caeaa0d6e410`), checkpoints 1-5 anchored through PUT (3-10 s each).
+  `pnpm e2e:attacks`: clean run ✅, attacks 2, 1, 4, 5, 8 all detected (`docs/evidence/e2e-attacks-dcap-v0.0.9.txt`).
+  Run with test-only `CHECKPOINT_INTERVAL_MS=20000 HEARTBEAT_INTERVAL_MS=30000 HEARTBEAT_GAP_MS=75000` exported in the
+  shell (with 5-min checkpoints and 15 s heartbeats the e2e "wait until anchored" step never settles). `.env` unchanged.
+- Backup of the old cloud log (953 leaves, 60 checkpoints) before the reset: `.run/backup/vula-log-2026-12-02.json`
+  (gitignored). The old 60-checkpoint TAR is untouched on-chain and in the public mirror.
+- The demo data is now in the ATTACKED state: run `pnpm demo:reset` (with services on normal `.env` intervals) before
+  recording the video.
+- Docker Desktop shut down once mid-run; the anchor worker retried seq 2 with backoff and anchored it once DCAP.Web was
+  back (no seq skipped). Stale `.run/*.stack.pid` files after a crash make `stack:up` think a service runs: delete them.
+- Other projects' containers (reloop-registry, k3d-studyflow) also use ports 8545/8080 and keep coming back; stop them
+  before `pnpm infra:up`.
+
 ## 2026-11-30 (2): report re-sync, adoption research, attack 3 live
 
 ### Done

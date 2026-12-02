@@ -28,10 +28,9 @@ services:
 
   registry:
     # Compellio's open-source Registry API. Run as-is, never modified.
-    # Pinned to v0.0.5: v0.0.6+/latest (commit 7d6f705, 2026-10-08) returns TAR ids with "0x" but PUT still
-    # prepends "0x" -> "0x0x..." address -> every new version fails with HTTP 500. v0.0.5..v0.0.7 differ only
-    # in that line. See docs/compellio-notes.md. Move back to :latest once Compellio fixes PUT.
-    image: ghcr.io/compellio/dcap-web:v0.0.5
+    # Pinned to v0.0.9 (= latest, multi-arch amd64/arm64). v0.0.6/v0.0.7 had a PUT bug (double "0x" in the TAR id,
+    # HTTP 500 on every new version); Compellio fixed it in v0.0.8. See docs/compellio-notes.md.
+    image: ghcr.io/compellio/dcap-web:v0.0.9
     depends_on:
       chain:
         condition: service_healthy
@@ -55,7 +54,7 @@ services:
   registry-cti:
     # BCBCTI registers on its own schedule and DCAP.Web can't take concurrent registrations, so BCBCTI gets its
     # own Registry API instance with its own key (Hardhat account #1, publicly known: local only).
-    image: ghcr.io/compellio/dcap-web:v0.0.5
+    image: ghcr.io/compellio/dcap-web:v0.0.9
     depends_on:
       chain:
         condition: service_healthy

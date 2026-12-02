@@ -96,7 +96,7 @@ Production mitigation (designed, not built in the PoC):
 
 ### L3. Dependency on the Registry API at anchoring time
 
-Anchoring goes through Compellio's DCAP.Web (we pin `v0.0.5` because of a PUT bug in later images, see
+Anchoring goes through Compellio's DCAP.Web (we pin `v0.0.9`; v0.0.6/v0.0.7 had a PUT bug, fixed by Compellio in v0.0.8, see
 [compellio-notes §1.6](compellio-notes.md)). If DCAP.Web fails on the day, checkpoints queue up (retried with
 backoff, never skipped), so the window in L1 grows. Fallback: `REGISTRY_MODE=direct-chain` pushes the same checksum
 straight to the existing TAR contract with the owner key ([runbook](runbook.md)). Verification never depends on the

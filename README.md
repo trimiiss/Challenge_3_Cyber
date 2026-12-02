@@ -68,7 +68,7 @@ co-signs checkpoints (threat model L2).
 
 ## If something breaks on the day
 
-The anchoring path depends on Compellio's DCAP.Web (pinned to `v0.0.5` because of a PUT bug in later images,
+The anchoring path depends on Compellio's DCAP.Web (pinned to `v0.0.9`; v0.0.6/v0.0.7 had a PUT bug that Compellio fixed in v0.0.8,
 [compellio-notes §1.6](docs/compellio-notes.md)). Fallback: `REGISTRY_MODE=direct-chain` pushes the same checksum
 straight to the existing TAR contract with the owner key, without the Registry API. Verification never needs our
 servers at all. Steps: [docs/runbook.md](docs/runbook.md).

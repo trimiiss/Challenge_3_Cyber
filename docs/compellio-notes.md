@@ -7,7 +7,7 @@ Sources read (local clones in `.ref/`, gitignored):
 
 | Repo | Commit | Notes |
 |---|---|---|
-| `compellio/DCAP.Web` | `bd26551` (2026-11-13), tags `v0.0.1`–`v0.0.7` | Registry API server (.NET 8, Nethereum 4.21.4) |
+| `compellio/DCAP.Web` | `bd26551` (2026-11-13), tags `v0.0.1`–`v0.0.9` (we run `v0.0.9`) | Registry API server (.NET 8, Nethereum 4.21.4) |
 | `compellio/dcap-token-smart-contract` | `aad3c02` (2025-07-01) | **Old** single-version DCAP token, see §1.1 |
 | `compellio/bcbcti` | `0670c34` (2026-10-13) | STIX → TARs; source of the Gateway client details |
 
@@ -67,7 +67,13 @@ testnet `DCAP_URI_PREFIX = {SUPABASE_URL}/storage/v1/object/public/vula-tar/` (`
 - **Gateway is asynchronous:** POST returns a receipt, and the TAR id appears later (BCBCTI polls). Same client
   interface; `waitForTarId()` covers both.
 
-### 1.6 BUG in `dcap-web:latest` (v0.0.6/v0.0.7): every PUT fails → we pin `v0.0.5`
+### 1.6 BUG in `dcap-web` v0.0.6/v0.0.7 (every PUT fails): FIXED in v0.0.8, we now run `v0.0.9`
+**Update 2026-12-02:** Compellio announced the fix to all participants (v0.0.8; v0.0.9 is multi-arch amd64/arm64,
+`latest` = v0.0.9, digest `sha256:669f9feea1c9…`). We re-ran `pnpm m0:smoke` against `dcap-web:v0.0.9` on Etherlink
+Shadownet: POST then PUT both succeed, `totalVersions` = 2, on-chain checksums = SHA-256(JCS(payload)), PASSED. New TAR
+ids now contain `0x` (`urn:tar:eip155.127823:0x98f7…`); `parseTarId` accepts both forms. The 50-checkpoint Shadownet run
+in the report was made on v0.0.5 (before the fix); the history below explains why we pinned it.
+
 Commit `7d6f705` (2026-10-08, "FIX EIP-155 address format in TAR Ids") removed `.Substring(2)`, so new TAR ids
 contain `0x` (`urn:tar:eip155.31337:0x5fbd…`). The PUT path still does `"0x" + lastIdSegment`, which gives
 `0x0x5fbd…`. `eth_estimateGas` then fails with "Invalid string length" and the API returns **HTTP 500** for every new

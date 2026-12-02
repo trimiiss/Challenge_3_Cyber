@@ -37,7 +37,7 @@ one Compellio TAR, and an independent verifier checks everything straight from t
 | Component | Where | Port (local) | Status |
 |---|---|---|---|
 | Dev chain (Hardhat, chain id 31337) | `infra/hardhat`, Docker | 8545 | ✅ |
-| Compellio Registry API (DCAP.Web `v0.0.5`) | `infra/docker-compose.yml` | 6060 (Swagger `/swagger`) | ✅ |
+| Compellio Registry API (DCAP.Web `v0.0.9`) | `infra/docker-compose.yml` | 6060 (Swagger `/swagger`) | ✅ |
 | Supabase cloud project `vula` (Postgres, Auth, Storage, Realtime), eu-central-1, free plan | `supabase/migrations`, `supabase/seed.sql` | pooler `aws-1-eu-central-1.pooler.supabase.com:5432` | ✅ |
 | Registry client + TAR ABI + viem chain reader | `packages/compellio` | | ✅ |
 | Event / checkpoint schemas, Ed25519, JCS | `packages/core` | | ✅ |
