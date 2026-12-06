@@ -1,9 +1,23 @@
 # Vula: plan to adoption
 
-> Draft v0.4 (2026-11-30: market size, alternatives, outreach kit). v0.3 2026-11-23. Counts for 30 % of the score: "a real user, a real buyer, and a way to reach them".
+> Draft v0.5 (2026-12-06: aim with dated targets, SME focus, real-life cases → offers). v0.4 2026-11-30. v0.3 2026-11-23. Counts for 30 % of the score: "a real user, a real buyer, and a way to reach them".
 > Target companies researched from public sources on 2026-11-23 (listed in §11). Claims marked *(self-reported)* come
 > from a company's own or a directory profile and get confirmed in the first call. Prices are hypotheses to test in the
 > pilot, not quotes.
+
+## 0. The aim
+
+**Sell Vula to small and mid-sized IT companies (10–250 people) in Kosovo first, then Albania, then worldwide
+through self-serve developer and compliance channels (§6.2), starting with the ones whose admins can touch records that matter to someone else: money, grades,
+stock, permissions, patient data.** Big corporates and public bodies come later, through partners (§5).
+
+| By | Target | How we know we hit it |
+|---|---|---|
+| 13 Dec 2026 (submission) | 3 demo calls held, 1 signed letter of intent | Rows in §10 |
+| 31 Mar 2027 | 2 pilots running: UIBM + 1 SME from §5 | First anchored checkpoint on the partner's staging DB |
+| 30 Jun 2027 | First paying SME (Starter or Team); Supabase Partner Catalog application sent | Invoice; application receipt |
+| 31 Dec 2027 | 5 paying SMEs ≈ €10–14k ARR (§3.1); 2 ISO 27001 consultants referring clients | ARR; referral count |
+| 2028 | 20 customers, Albania open, first reseller (software house embedding Vula); first self-serve customers outside the region through the Supabase catalog and a Vanta integration (§6.2) | ARR; share of ARR from outside Kosovo / Albania |
 
 ## 1. The problem, in one line
 
@@ -22,7 +36,34 @@ permission), deletes the matching audit rows, and edits the log copy too. Today 
 | **Influencer** | External auditor / certification body; the customer's own security reviewers | An independent check (`vula verify-log`) that needs only a public chain RPC, not trust in the vendor |
 
 Primary segment, matching the challenge (IT companies: corporates, startups, SMEs): **SaaS SMEs and IT
-service companies (20–250 people) that sell to EU customers and are going through ISO 27001 or SOC 2**.
+service companies (10–250 people) that sell to EU customers and are going through ISO 27001 or SOC 2**.
+
+**Why SMEs first:** a CTO who signs alone (no procurement round), sales cycles of weeks not quarters, and a price
+(€49–199 / month) that fits a credit card. They also have the problem worst: in a 30-person company two or three
+people hold the `postgres` password and nobody watches them, and there is no SOC or SIEM team to notice.
+
+**Qualifying checklist (a prospect needs 3 of 5):**
+1. Runs Postgres or Supabase in production (what Vula collects today).
+2. Staff or contractors with admin access to data that belongs to someone else (clients, students, patients).
+3. Records whose silent change costs money or trust: payouts, balances, grades, stock, permissions, medical entries.
+4. Answers customer security questionnaires or is preparing ISO 27001 / SOC 2.
+5. Sells to EU clients or to banks (NIS2 / DORA / CBK rules arrive through contracts, §3).
+
+### 2.1 Real cases, and what we would sell against each
+
+These are court cases, not hypotheticals. In each one an insider (or someone with an insider's credentials) changed
+or deleted records and tried to hide it. Vula would not have stopped the act; it makes the **cover-up** fail and gives
+an outside party evidence it can verify from the chain.
+
+| Real case | What happened | What Vula would have shown | SME that has the same risk → offer |
+|---|---|---|---|
+| **Stradis Healthcare** (US medical-supply packager, 2020) | A former VP used fake user accounts to **edit 115,000+ and delete ~2,300 electronic shipping records**, delaying PPE deliveries during COVID; pleaded guilty, federal prison and $221,200 restitution | Every edit and delete already captured and anchored; `reconcile` lists each modified / deleted row and the actor within one anchoring interval | ERP, logistics, inventory or health software house (e.g. Detay Tech, Appstellar) → **Team**, one log per client system |
+| **First Republic Bank** (cloud engineer, 2020) | After being fired, he used his still-active access to delete code repositories and **ran a script to delete logs**, impersonating colleagues; sentenced to 2 years | Log rows gone from the source → `reconcile` flags them as deleted; their hashes stay in the anchored tree, so the deletion itself is proof | IT outsourcing / managed services with admin rights in client systems (Kosbit, LinkPlus IT) → **Team** + monthly integrity report the MSP hands to its client |
+| **Ubiquiti** (senior developer, 2020–21) | Used his admin cloud access to steal data, then **set 1-day retention on logs** to erase evidence and tried to frame a colleague; caught only because a VPN outage leaked his IP; 6 years | Events already anchored can't be made to disappear by shortening retention; a heartbeat gap or missing rows raise an alert. *Honest limit: his logs were AWS cloud logs; Vula collects Postgres / Supabase today, cloud audit logs are next (report §8)* | SaaS startup where a few developers hold production keys → **Starter**, and a line for the security questionnaire: "audit logs anchored publicly, verifiable with an open-source tool" |
+| **University of Iowa** (student, 2015–16) | Stole professors' passwords with a keylogger and **changed grades** for himself and five others; found only because staff spotted the keylogger | Our demo story: every grade change is anchored with actor and time; it cannot be deleted later, and `reconcile` shows any row changed outside the app's audit path | Edtech and university systems (UIBM SMU, StarLabs' EdTech) → design partner now, **Starter** per system later |
+
+How to use this in a sales call: open with the case closest to the prospect, ask "who in your company could do this,
+and would you know?", then run the attack live on the demo (`vula reconcile` / `verify-log` red, §7 red-team day).
 
 ## 3. Why they would buy now
 
@@ -123,16 +164,25 @@ model), so the customer chooses.
 Partner angle for Compellio: every Vula customer is a recurring consumer of Gateway credits. Vula is a
 cybersecurity channel for the Registry API.
 
-## 5. First 3 target customers
+## 5. First 3 target customers (SMEs) and larger accounts for later
 
-One company per pitch angle, all based in Prishtina and reachable through the same ecosystem (STIKK, Enterprise
-Europe Network KosInn). The contact person's name goes on each line after the first reply; we don't guess names.
+The first three are SMEs where one person (CEO or CTO) can say yes, each matching a real case from §2.1. All are in
+Prishtina and reachable through the same ecosystem (STIKK, Enterprise Europe Network KosInn). The contact person's
+name goes on each line after the first reply; we don't guess names.
 
-| # | Company | Angle | Why they feel the pain (evidence) | User / buyer | First contact route |
+| # | Company | Angle / real case it matches | Why they feel the pain (evidence) | User / buyer | First contact route |
 |---|---|---|---|---|---|
-| 1 | **ASEE SH.P.K**, Asseco SEE in Kosovo (Asseco SEE acquired Pronet, which Kosovo's investment agency called the country's largest IT company) | IT supplier to finance and payments | Certified to ISO/IEC 27001:2022 (MSECB) for internal IT, software development and data storage, so its logging control (A.8.15) is audited every year. The Asseco SEE group serves the financial, payment and public sectors, which fall under the CBK ICT risk rules (§3) | User: ISMS / security team. Buyer: country management with the group CISO | Email through the company's public contact asking for the ISMS owner, framed as "audit-proof evidence for 8.15"; follow up at STIKK events |
-| 2 | **Kosbit** (50–249 staff) | IT outsourcing / managed services with admin access to client systems | Managed services, systems integration, BPO and penetration testing for large telecom clients *(self-reported: approved global vendor of AT&T)*; named among the IAOP World's Best Outsourcing Providers. Their clients' auditors need proof that the provider's admins didn't alter records; Vula turns "trust us" into a verifiable claim | User: service-delivery / operations lead. Buyer: CEO or CTO | Kosbit publishes partnership requests on the Enterprise Europe Network; answer through EEN KosInn, then a 20-minute demo |
-| 3 | **Kosova Information Technology (KIT)** (since 2004, STIKK member) | Software house building public-sector record systems | *(self-reported)* 25 systems in use across Kosovo, including in ministries and government agencies (eHMS health system, gun management, time attendance). Records like these are insider targets, and disputes need independent evidence | User: KIT's delivery team. Buyer: KIT management, which resells Vula as a feature; end customer: the ministry's IT unit | STIKK member directory → direct email; pitch Vula as an add-on that strengthens their government tenders |
+| 1 | **Kosbit** (50–249 staff) | Managed services with admin access to client systems · *First Republic Bank case* | Managed services, systems integration, BPO and penetration testing for large telecom clients *(self-reported: approved global vendor of AT&T)*; named among the IAOP World's Best Outsourcing Providers. Their clients' auditors need proof that the provider's admins didn't alter records; Vula turns "trust us" into a verifiable claim | User: service-delivery / operations lead. Buyer: CEO or CTO | Kosbit publishes partnership requests on the Enterprise Europe Network; answer through EEN KosInn, then a 20-minute demo |
+| 2 | **Detay Tech** | SaaS: ERP / CRM, fintech, education · *Stradis case (edited records), Ubiquiti case (dev with prod keys)* | *(self-reported)* builds ERP/CRM, fintech and education software for clients in CH, DE, AT and the US, so it answers EU security questionnaires where "how are audit logs protected?" is a standard question | User: lead developer / DevOps. Buyer: CEO or CTO | STIKK directory / website contact → direct email with the Stradis case as the opener; 15-minute demo |
+| 3 | **Appstellar** (25+ staff) | Fintech and health-tech projects · *Stradis case, First Republic Bank case* | Builds products for regulated clients (finance, health) where a silently changed balance or patient entry is a legal problem, and a small team means few people hold production access | User: tech lead. Buyer: founder / CEO | Direct email via website / LinkedIn (check UIBM alumni first); 15-minute demo |
+
+**Larger accounts, year 2, through partners and references** (longer cycles, procurement, group CISOs). We keep the
+research because they are the upsell once 2–3 SMEs are references:
+
+| Company | Angle | Why they feel the pain (evidence) | User / buyer | First contact route |
+|---|---|---|---|---|
+| **ASEE SH.P.K**, Asseco SEE in Kosovo (Asseco SEE acquired Pronet, which Kosovo's investment agency called the country's largest IT company) | IT supplier to finance and payments | Certified to ISO/IEC 27001:2022 (MSECB) for internal IT, software development and data storage, so its logging control (A.8.15) is audited every year. The Asseco SEE group serves the financial, payment and public sectors, which fall under the CBK ICT risk rules (§3) | User: ISMS / security team. Buyer: country management with the group CISO | Email through the company's public contact asking for the ISMS owner, framed as "audit-proof evidence for 8.15"; follow up at STIKK events |
+| **Kosova Information Technology (KIT)** (since 2004, STIKK member) | Software house building public-sector record systems | *(self-reported)* 25 systems in use across Kosovo, including in ministries and government agencies (eHMS health system, gun management, time attendance). Records like these are insider targets, and disputes need independent evidence | User: KIT's delivery team. Buyer: KIT management, which resells Vula as a feature; end customer: the ministry's IT unit | STIKK member directory → direct email; pitch Vula as an add-on that strengthens their government tenders |
 
 **Design partner for pilot #1: University "Isa Boletini" Mitrovicë (UIBM).** Our demo story is their real process:
 exam grades are posted in the university's SMU (Sistemi i Menaxhimit Universitar) within fixed windows set by the
@@ -142,20 +192,22 @@ of Prishtina's in-house SEMS, which also has a grading module, is the next unive
 ## 6. How we reach them
 
 1. **Warm network first:** UIBM faculty (design partner above), then UIBM alumni at the companies below (check
-   LinkedIn before writing; a warm intro beats a cold email). Outreach list of 10:
+   LinkedIn before writing; a warm intro beats a cold email). Outreach list of 10, SMEs first (1–6), larger
+   accounts after (7–10). The SME motion is short: 15-minute demo with the closest §2.1 case → 1-day install on
+   staging → 6-week pilot (§7) → Starter or Team:
 
    | # | Organisation | Segment | Hook |
    |---|---|---|---|
-   | 1 | ASEE SH.P.K | IT for finance and payments, ISO 27001 | Independent evidence for logging control A.8.15 and CBK ICT rules |
-   | 2 | Kosbit | Managed services / outsourcing | Prove to clients that your admins didn't touch their records |
-   | 3 | Kosova Information Technology (KIT) | Public-sector software house | Tamper-evident audit as an add-on in government tenders |
+   | 1 | Kosbit | Managed services / outsourcing | Prove to clients that your admins didn't touch their records |
+   | 2 | Detay Tech | SaaS, ERP/CRM, fintech and education *(self-reported clients in CH, DE, AT, US)* | EU customer security questionnaires |
+   | 3 | Appstellar | Fintech and health-tech projects, 25+ staff | Audit-trail integrity for regulated clients |
    | 4 | UIBM (SMU) | University | Design partner: grades are the demo story |
-   | 5 | University of Prishtina (SEMS) | University, in-house system | Same grade-integrity story at Kosovo's largest university |
-   | 6 | LinkPlus IT | Enterprise apps and application management (Prishtina + Skopje, exporting since 2013) | Admin access to clients' production systems; attends KosICT matchmaking |
-   | 7 | Axians Kosovo Software Development & Consulting | Kosovo unit of VINCI Energies' ICT brand (ISO 9001) | The German side serves the public sector and critical infrastructure (KRITIS), so NIS2 requirements come down the chain |
-   | 8 | Detay Tech | SaaS, ERP/CRM, fintech and education *(self-reported clients in CH, DE, AT, US)* | EU customer security questionnaires |
-   | 9 | Appstellar | Fintech and health-tech projects, 25+ staff | Audit-trail integrity for regulated clients |
-   | 10 | StarLabs | Software for international clients since 2015, incl. EdTech | Edtech records (grades, certificates) |
+   | 5 | LinkPlus IT | Enterprise apps and application management (Prishtina + Skopje, exporting since 2013) | Admin access to clients' production systems; attends KosICT matchmaking |
+   | 6 | StarLabs | Software for international clients since 2015, incl. EdTech | Edtech records (grades, certificates) |
+   | 7 | ASEE SH.P.K | IT for finance and payments, ISO 27001 | Independent evidence for logging control A.8.15 and CBK ICT rules |
+   | 8 | Kosova Information Technology (KIT) | Public-sector software house | Tamper-evident audit as an add-on in government tenders |
+   | 9 | University of Prishtina (SEMS) | University, in-house system | Same grade-integrity story at Kosovo's largest university |
+   | 10 | Axians Kosovo Software Development & Consulting | Kosovo unit of VINCI Energies' ICT brand (ISO 9001) | The German side serves the public sector and critical infrastructure (KRITIS), so NIS2 requirements come down the chain |
 
    **Goal before submission (13 Dec):** 3 demo calls and one signed letter of intent for the 6-week pilot (§7),
    with the partner's written permission to name it in the submission. Status: §10.
@@ -191,6 +243,36 @@ of Prishtina's in-house SEMS, which also has a grading module, is the next unive
    communications operators), GovCERT XK (under the Agency for Information Society, for public-sector systems such as
    KIT's), and UBT CERT, Kosovo's first academic CERT (since 2017), as a friendly first tester for the university
    story.
+
+### 6.1 Kosovo public sector: who funds, who uses, who checks
+
+The government plays three different roles. We treat them separately, because a ministry that funds innovation is
+not the same as an agency that would run Vula.
+
+| Role | Institution | Why it fits | What we do |
+|---|---|---|---|
+| **Funder** | **Ministry of Industry, Entrepreneurship, Trade and Innovation (MINTI)** with KIESA, co-financed by Luxembourg (LuxDev) | Its **ICT Innovation Grant Scheme** (launched July 2026, €1.16M total) supports start-ups and MSMEs building innovative ICT products; start-up grants are €15–25k covering up to 80 % of the project. Applications go through e-Kosova and need a registered Kosovo company | Register the company, apply in the next round to fund the 6-week pilots and the Gateway integration. *Check the open call and deadline on minti.rks-gov.net first: the 2026 round may already be closed* |
+| **User** | **Agency for Information Society (ASHI)**, which runs e-Kosova and hosts GovCERT XK | In 2025 the National Audit Office found missing application controls in e-Kosova that put **data accuracy and service integrity** at risk (15 recommendations); the diploma-recognition platform under ASHI was offline for months after personal-data breaches | Offer a free pilot on one service's audit trail, with GovCERT XK as the technical contact (the BCBCTI alert hand-off already works). Year 2, through KIT as tender partner, because public procurement is slow |
+| **Checker** | **National Audit Office (ZKA)** | It audits exactly this ("is the data accurate, can we trust the records?") | Show auditors that `vula verify-log` needs only a public RPC and our open-source code, no access to the agency's servers. A ZKA auditor saying "we could use this" is a strong reference |
+
+Nice fact for the pitch: Luxembourg co-funds Kosovo's ICT innovation grants, and Compellio is a Luxembourg company.
+
+### 6.2 Worldwide: the same problem everywhere, sold without a sales team
+
+The insider problem isn't local: all four cases in §2.1 are from the US. Outside Kosovo we can't do face-to-face sales,
+so the global plan is **self-serve plus partners**, in this order:
+
+| Step | Channel | Who buys | Status |
+|---|---|---|---|
+| 1 | **Kosovo / Albania exporters** (§5) selling to EU clients | Their EU clients' security questionnaires pull Vula into Germany, Switzerland, Austria, the US | Starts with the pilots |
+| 2 | **Open-source verifier + Supabase Partner Catalog** (free listing, ~10M developers) | Any Supabase / Postgres SaaS startup anywhere: sign up, connect the database, pay Starter by card | Code is open; catalog application in 2027 |
+| 3 | **Vanta integration marketplace** (free Integration Partner Program; needs a public integration with OAuth that sends evidence into Vanta) and **Drata technology partners** | SaaS SMEs worldwide doing SOC 2 / ISO 27001 through these compliance platforms: they see "audit log integrity: verified on-chain" as evidence next to their other controls | **Not built.** Build after the first paying customer |
+| 4 | **EU via Compellio** (Luxembourg) and EU regulation: NIS2 in all 27 member states, DORA for banks' ICT suppliers | EU IT suppliers and fintechs; co-sell with Compellio's network, every customer consumes Gateway credits | Ask at Selection Day (§9) |
+| 5 | **EU funding:** EIC Accelerator, with application support from Prishtina REA (Enterprise Europe Network Kosovo) | Pays for scaling, not for the first customers | After the first paid customers |
+
+Who uses it worldwide (same buyers as §2, just more of them): SOC 2 startups in fintech, payroll / HR and health SaaS
+where staff can change balances, salaries or patient records; managed-service providers with admin access to client
+databases; edtech platforms issuing grades and certificates.
 
 ## 7. Pilot plan (6 weeks, 1–2 design partners, free in exchange for feedback and a reference)
 
@@ -229,7 +311,21 @@ Gateway API key and credits for the PoC and 2 pilots, **Gateway pricing per TAR 
 *(Fill in with real contacts only. Quote a company in the report only with its written permission, given in the
 letter of intent.)* The email, call script and letter of intent we use are in `docs/outreach-kit.md`.
 
-## 11. Sources (checked 2026-11-23; §3.1–3.2 added 2026-11-30)
+## 11. Sources (checked 2026-11-23; §3.1–3.2 added 2026-11-30; §2.1, §6.1–6.2 added 2026-12-06)
+
+- MINTI / LuxDev ICT Innovation Grant Scheme (July 2026): https://luxdev.lu/en/news/luxembourg-and-kosovo-launch-ict-innovation-and-clean-energy-grant-schemes ·
+  https://minti.rks-gov.net/en/?p=212194 (call PDF on minti.rks-gov.net, not reachable from our network on 2026-12-06; check deadline)
+- National Audit Office on e-Kosova (2025): https://periskopi.com/en/2025/9/zka-kosovo-kosovo-platform-risks-integrity-data-accuracy ·
+  diploma platform breaches: https://prishtinainsight.com/kosovos-diploma-recognition-platform-offline-for-months-after-personal-data-breaches-mag/ ·
+  GovCERT XK as a unit of ASHI: https://govcert.rks-gov.net/assets/docs/GovCERT-XK_RFC2350_v1.0.pdf
+- Vanta Integration Partner Program: https://developer.vanta.com/docs/guides/become-partner · Drata technology partners: https://drata.com/partners/technology
+- EIC Accelerator support via EEN Kosovo: https://eenkosovo.eu/wp-content/uploads/2026/08/EEN_Kosovo_Quarterly_Newsletter_Issue_5_PUBLISHING_LAYOUT-1.pdf
+- Compellio based in Luxembourg: https://corporatenews.lu/en/archives-shortcut/archives/article/2024/06/issuing-tokenized-credentials-with-compellio-s-new-service-almamint
+
+- Real cases (§2.1): Stradis Healthcare (AJC): https://www.ajc.com/news/ex-vp-at-gwinnett-health-care-company-sentenced-to-federal-prison/YMASCF7UTNHWVMJLZ5LGGO4N3A ·
+  First Republic Bank (US Attorney ND Cal, Dec 2023): https://www.justice.gov/usao-ndca/pr/disgruntled-cloud-engineer-sentenced-two-years-prison-intentionally-damaging-his ·
+  Ubiquiti (US Attorney SDNY, May 2023): https://www.justice.gov/usao-sdny/pr/former-employee-technology-company-sentenced-six-years-prison-stealing-confidential ·
+  University of Iowa (US Attorney SD Iowa, Aug 2018): https://www.justice.gov/usao-sdia/pr/former-student-sentenced-causing-damage-university-iowa-computer-network
 
 - ASEE SH.P.K ISO/IEC 27001:2022 certificate: https://asee.io/asee_sh-p-k_-iso_certificate_2701_2022
 - Pronet acquisition by Asseco SEE, Kosovo IT sector overview (KIESA): https://kiesa.rks-gov.net/desk/inc/media/BEDE5030-9831-4C90-942B-F17DC45D09CB.pdf

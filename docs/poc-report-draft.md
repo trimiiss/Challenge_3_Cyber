@@ -129,15 +129,22 @@ red real-time alert in ≈ 4 s.
 - **Influencer:** the external auditor, who can verify with the free open-source CLI and a public RPC.
 - **Offer:** free verifier; Starter ~€49 / month per source; Team ~€199 / month; self-hosted licence. Every customer
   is a recurring consumer of Compellio Registry API credits.
-- **First customers and reach:** ASEE SH.P.K (ISO 27001-certified IT supplier to finance), Kosbit (managed services
-  with admin access to client systems) and KIT (public-sector software house), reached through STIKK and EEN KosInn;
-  UIBM, whose grades in SMU are the demo story, as the first design partner. 6-week pilot with 1–2 design partners.
+- **Aim:** SMEs (10–250 staff) first, where the CTO signs alone: 2 pilots by Mar 2027, 5 paying SMEs (≈ €10–14k ARR)
+  by end 2027, Albania and a reseller in 2028. Sales calls open with real court cases (Stradis Healthcare, First
+  Republic Bank, Ubiquiti, University of Iowa) where an insider changed records or deleted logs.
+- **First customers and reach:** Kosbit (managed services with admin access to client systems), Detay Tech (ERP / fintech
+  SaaS for EU clients) and Appstellar (fintech / health-tech), reached through STIKK and EEN KosInn; UIBM, whose grades
+  in SMU are the demo story, as the first design partner; ASEE and KIT as year-2 larger accounts. 6-week pilot.
+- **Kosovo government and worldwide:** MINTI's ICT Innovation Grant Scheme (€15–25k per start-up, with LuxDev) funds
+  the pilots; ASHI (e-Kosova, GovCERT XK) as a public-sector pilot after the National Audit Office's 2025 integrity
+  findings. Worldwide: self-serve via the open-source verifier and Supabase catalog, then Vanta / Drata compliance
+  marketplaces and EU co-selling with Compellio.
   Details: `docs/adoption-plan.md`.
 - **Market and alternatives:** ≈ 96,700 ISO 27001 certificates worldwide (ISO Survey 2024), each audited
   on 8.15 yearly; Supabase ~10M developers; Kosovo ICT exports €347M in 2024 (+21 %).
   Amazon QLDB was retired in July 2025, Azure Confidential Ledger (≈ $3 / day) is
   Azure-only and trusts Microsoft's enclave, immudb is a new database to migrate to; Vula attaches to existing Postgres.
-- **Validation until 12 Dec:** outreach to UIBM, ASEE, Kosbit, KIT, an ISO 27001 consultant and UBT CERT with a
+- **Validation until 12 Dec:** outreach to UIBM, Kosbit, Detay Tech, Appstellar, an ISO 27001 consultant and UBT CERT with a
   15-minute demo, discovery script and one-page letter of intent (`docs/outreach-kit.md`). Goal: 3 calls held and
   a signed letter of intent from UIBM.
 

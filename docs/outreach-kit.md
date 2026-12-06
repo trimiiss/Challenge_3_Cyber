@@ -8,9 +8,9 @@ we don't have:** each row stays "not contacted" until it really happens.
 | # | Organisation | Route | Contacted | Call held | Outcome (quote, LOI, "no" + reason) |
 |---|---|---|---|---|---|
 | 1 | UIBM (design partner) | own faculty, warm | ☐ | ☐ | |
-| 2 | ASEE SH.P.K | public contact → ISMS owner | ☐ | ☐ | |
-| 3 | Kosbit | EEN KosInn partnership request | ☐ | ☐ | |
-| 4 | KIT | STIKK member directory | ☐ | ☐ | |
+| 2 | Kosbit | EEN KosInn partnership request | ☐ | ☐ | |
+| 3 | Detay Tech | website / STIKK directory, Stradis case opener | ☐ | ☐ | |
+| 4 | Appstellar | website / LinkedIn (UIBM alumni?) | ☐ | ☐ | |
 | 5 | CISTCK Group (ISO 27001 consultant, referral) | direct email | ☐ | ☐ | |
 | 6 | UBT CERT (friendly tester for verify-cti) | csp.ubt-uni.net contact | ☐ | ☐ | |
 
