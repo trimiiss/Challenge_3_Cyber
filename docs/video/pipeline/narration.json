@@ -1,0 +1,11 @@
+[
+  { "id": "s1_title", "chapter": "", "text": "Every company says its audit logs are tamper-proof. But anyone holding the database superuser password can quietly rewrite them, and no auditor would ever know. This is Vula." },
+  { "id": "s2_capture", "chapter": "01 · CAPTURE", "text": "A professor at UIBM enters a grade. A database trigger records it, and Vula's collector seals every event as a leaf of an RFC 6962 Merkle tree." },
+  { "id": "s3_anchor", "chapter": "02 · ANCHOR ON COMPELLIO", "text": "At each checkpoint, the tree's root is signed with Ed25519 and anchored as a new version of one Compellio TAR, through the Registry API, on Etherlink. Every version carries a consistency proof: the log can only grow, never be rewritten." },
+  { "id": "s4_attack", "chapter": "03 · INSIDER ATTACK", "text": "Now, the insider. With the postgres password, they raise Driton's grade from 6 to 10, rewrite the audit trail, and even edit Vula's own sealed copy, recomputing every hash. Left: the root anchored on-chain. Right: what the database produces now. They no longer match, and the alert lands in real time." },
+  { "id": "s5_verify", "chapter": "04 · INDEPENDENT AUDIT", "text": "The auditor trusts nothing but the chain. Reconcile proves the source data was tampered with. Verify-log walks every TAR version on-chain and pinpoints the first broken checkpoint, down to the exact field that changed." },
+  { "id": "s6_browser", "chapter": "05 · VERIFY IN ANY BROWSER", "text": "Anyone can check a single event from one offline HTML file, trusting only the chain. The forged grade fails its Merkle proof." },
+  { "id": "s7_cti", "chapter": "06 · SHARE AS THREAT INTEL", "text": "And every alert is shared through Compellio's BCBCTI as a STIX incident, its own TAR, so a partner CERT can verify it too." },
+  { "id": "s8_key", "chapter": "07 · STOLEN SIGNING KEY", "text": "Even with a stolen signing key, an attacker can only append. Dropping history breaks the consistency proof." },
+  { "id": "s9_close", "chapter": "", "text": "Vula. Audit evidence that even admins can't rewrite, verifiable straight from the chain." }
+]

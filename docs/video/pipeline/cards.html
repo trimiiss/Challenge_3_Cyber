@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>card</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#050b18;color:#e2e8f0;font-family:"Segoe UI",Inter,system-ui,sans-serif;overflow:hidden}
+  .bg{position:fixed;inset:0;background:
+     radial-gradient(1200px 600px at 20% 10%,rgba(56,189,248,.16),transparent 60%),
+     radial-gradient(900px 500px at 85% 90%,rgba(99,102,241,.18),transparent 60%),#050b18}
+  .grid{position:fixed;inset:-50%;background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:56px 56px;transform:perspective(900px) rotateX(58deg);animation:pan 14s linear infinite;mask-image:linear-gradient(to top,#000 10%,transparent 75%)}
+  @keyframes pan{to{background-position:0 560px}}
+  svg.tree{position:fixed;right:3%;top:50%;transform:translateY(-50%);width:500px;height:470px;opacity:.95}
+  .tree line{stroke:#38bdf8;stroke-width:2.2;stroke-dasharray:200;stroke-dashoffset:200;animation:draw .7s ease-out forwards}
+  .tree circle{fill:#0b1628;stroke:#38bdf8;stroke-width:2.2;opacity:0;animation:pop .45s ease-out forwards}
+  .tree circle.root{fill:#38bdf8;stroke:#bae6fd}
+  .tree text{fill:#7dd3fc;font:600 15px Consolas,monospace;opacity:0;animation:pop .5s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  .chain{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;display:flex;gap:14px;align-items:center}
+  .blk{width:92px;height:46px;border:2px solid rgba(56,189,248,.55);border-radius:10px;display:grid;place-items:center;font:600 14px Consolas,monospace;color:#7dd3fc;background:rgba(14,30,52,.8);opacity:0;animation:rise .5s ease-out forwards}
+  .lnk{width:22px;height:2px;background:rgba(56,189,248,.55);opacity:0;animation:rise .4s ease-out forwards}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .left{position:fixed;left:6%;top:47%;transform:translateY(-52%);max-width:920px}
+  .eyebrow{font-size:17px;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc;font-weight:600;opacity:0;animation:rise .7s .2s ease-out forwards}
+  .logo{display:flex;align-items:center;gap:26px;margin:26px 0 22px;opacity:0;animation:rise .8s .45s ease-out forwards}
+  .logo h1{font-size:150px;font-weight:900;letter-spacing:.04em;line-height:1;background:linear-gradient(180deg,#fff,#7dd3fc);-webkit-background-clip:text;color:transparent}
+  .tag{font-size:42px;font-weight:700;line-height:1.18;color:#f8fafc;opacity:0;animation:rise .8s .9s ease-out forwards}
+  .tag em{font-style:normal;color:#f87171}
+  .sub{margin-top:26px;font-size:24px;color:#94a3b8;opacity:0;animation:rise .8s 1.4s ease-out forwards}
+  .pill{display:inline-block;margin:28px 12px 0 0;padding:9px 18px;border:1px solid rgba(125,211,252,.4);border-radius:999px;font-size:19px;color:#bae6fd;background:rgba(14,30,52,.7);opacity:0;animation:rise .6s ease-out forwards}
+  .stats{display:flex;gap:22px;margin-top:40px}
+  .stat{width:250px;padding:22px 24px;border:1px solid rgba(125,211,252,.3);border-radius:18px;background:rgba(10,22,40,.75);opacity:0;animation:rise .7s ease-out forwards}
+  .stat b{display:block;font-size:52px;font-weight:900;color:#7dd3fc}
+  .stat span{font-size:18px;color:#94a3b8;line-height:1.3;display:block;margin-top:6px}
+  .repo{margin-top:40px;font:600 26px Consolas,monospace;color:#e2e8f0;opacity:0;animation:rise .7s 2.6s ease-out forwards}
+  .repo small{display:block;font:400 18px "Segoe UI",sans-serif;color:#64748b;margin-bottom:6px}
+  .hidden{display:none}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+
+<!-- TITLE -->
+<section id="title" class="hidden">
+  <div class="left">
+    <div class="eyebrow">BlockJump Open Innovation 2026 · Challenge 03 · Cybersecurity</div>
+    <div class="logo">
+      <svg width="130" height="150" viewBox="0 0 24 28"><path d="M12 1 2 5v8c0 6.6 4.2 11.6 10 14 5.8-2.4 10-7.4 10-14V5z" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="1.4"/><path d="m7.5 14 3.2 3.2 6-6.4" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1>VULA</h1>
+    </div>
+    <div class="tag">Even the database admin<br><em>can't secretly rewrite</em> the audit log.</div>
+    <div class="sub">Tamper-evident audit trail · Merkle checkpoints anchored as Compellio TARs</div>
+    <div>
+      <span class="pill" style="animation-delay:1.9s">Compellio Registry API</span>
+      <span class="pill" style="animation-delay:2.1s">Etherlink testnet</span>
+      <span class="pill" style="animation-delay:2.3s">RFC 6962 Merkle proofs</span>
+      <span class="pill" style="animation-delay:2.5s">BCBCTI · STIX 2.1</span>
+    </div>
+  </div>
+  <svg class="tree" viewBox="0 0 560 520" id="tree"></svg>
+  <div class="chain" id="chain"></div>
+</section>
+
+<!-- CLOSE -->
+<section id="close" class="hidden">
+  <div class="left" style="max-width:1300px">
+    <div class="logo" style="animation-delay:.1s">
+      <svg width="104" height="120" viewBox="0 0 24 28"><path d="M12 1 2 5v8c0 6.6 4.2 11.6 10 14 5.8-2.4 10-7.4 10-14V5z" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="1.4"/><path d="m7.5 14 3.2 3.2 6-6.4" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 style="font-size:120px">VULA</h1>
+    </div>
+    <div class="tag" style="font-size:40px;animation-delay:.4s">Audit evidence even admins can't rewrite,<br>verifiable straight from the chain.</div>
+    <div class="stats">
+      <div class="stat" style="animation-delay:1.0s"><b>60</b><span>checkpoints anchored as TAR versions on Etherlink</span></div>
+      <div class="stat" style="animation-delay:1.3s"><b>8 / 8</b><span>scripted insider attacks detected</span></div>
+      <div class="stat" style="animation-delay:1.6s"><b>348</b><span>tests incl. all RFC 6962 vectors</span></div>
+      <div class="stat" style="animation-delay:1.9s"><b>0</b><span>servers to trust: the verifier needs only the chain</span></div>
+    </div>
+    <div class="repo"><small>Open-source PoC · Compellio Registry API + BCBCTI · Etherlink</small>github.com/trimiiss/Challenge_3_Cyber</div>
+  </div>
+</section>
+
+<script>
+  const which = new URLSearchParams(location.search).get("card") || "title";
+  document.getElementById(which).classList.remove("hidden");
+  if (which === "title") {
+    // Merkle tree drawn bottom-up: 8 leaves -> 4 -> 2 -> root
+    const svg = document.getElementById("tree"), NS = "http://www.w3.org/2000/svg";
+    const levels = [8, 4, 2, 1], Y = [440, 320, 200, 80], W = 560;
+    const pos = levels.map((n, l) => Array.from({ length: n }, (_, i) => [W * (i + .5) / n, Y[l]]));
+    let delay = 0.5;
+    for (let l = 0; l < levels.length; l++) {
+      if (l > 0) pos[l].forEach(([x, y], i) => [pos[l - 1][2 * i], pos[l - 1][2 * i + 1]].forEach(([cx, cy]) => {
+        const ln = document.createElementNS(NS, "line");
+        Object.entries({ x1: cx, y1: cy, x2: x, y2: y }).forEach(([k, v]) => ln.setAttribute(k, v));
+        ln.style.animationDelay = delay + "s"; svg.appendChild(ln);
+      }));
+      delay += .35;
+      pos[l].forEach(([x, y]) => {
+        const c = document.createElementNS(NS, "circle");
+        Object.entries({ cx: x, cy: y, r: l === 3 ? 22 : 15 }).forEach(([k, v]) => c.setAttribute(k, v));
+        if (l === 3) c.classList.add("root");
+        c.style.transformOrigin = `${x}px ${y}px`; c.style.animationDelay = delay + "s"; svg.appendChild(c);
+      });
+      delay += .25;
+    }
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", 280); t.setAttribute("y", 36); t.setAttribute("text-anchor", "middle");
+    t.textContent = "root → signed → TAR version"; t.style.animationDelay = delay + "s"; svg.appendChild(t);
+    const ch = document.getElementById("chain");
+    for (let v = 0; v < 6; v++) {
+      if (v) { const k = document.createElement("div"); k.className = "lnk"; k.style.animationDelay = 2.4 + v * .22 + "s"; ch.appendChild(k); }
+      const b = document.createElement("div"); b.className = "blk"; b.textContent = "TAR v" + v; b.style.animationDelay = 2.5 + v * .22 + "s"; ch.appendChild(b);
+    }
+  }
+</script>
+</body></html>

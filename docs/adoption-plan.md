@@ -1,6 +1,6 @@
 # Vula: plan to adoption
 
-> Draft v0.5 (2026-12-06: aim with dated targets, SME focus, real-life cases → offers). v0.4 2026-11-30. v0.3 2026-11-23. Counts for 30 % of the score: "a real user, a real buyer, and a way to reach them".
+> Draft v0.6 (2026-12-08: UIBM discovery conversation → §5.1 integration + cost, §10 first validation row). v0.5 (2026-12-06: aim with dated targets, SME focus, real-life cases → offers). v0.4 2026-11-30. v0.3 2026-11-23. Counts for 30 % of the score: "a real user, a real buyer, and a way to reach them".
 > Target companies researched from public sources on 2026-11-23 (listed in §11). Claims marked *(self-reported)* come
 > from a company's own or a directory profile and get confirmed in the first call. Prices are hypotheses to test in the
 > pilot, not quotes.
@@ -189,6 +189,60 @@ exam grades are posted in the university's SMU (Sistemi i Menaxhimit Universitar
 academic calendar. User: SMU administrators. Buyer: the rectorate. Reach: our own faculty (warm). The University
 of Prishtina's in-house SEMS, which also has a grading module, is the next university target.
 
+### 5.1 What a UIBM professor told us (in-person conversation, week of 30 Nov 2026)
+
+We talked with a professor at UIBM (name withheld until they agree to be named) and asked how grades and the system behind them are handled today. What
+we heard (one person's view, to confirm with the SMU administrators and the rectorate):
+
+| What we heard | Why it matters for Vula |
+|---|---|
+| **The servers belong to the vendor.** SMU is run and maintained by an outside company; the university has very few servers of its own. | The university doesn't control the machines that hold its grades. Today it has to trust the vendor's word that nothing was changed. |
+| **People can change grades**, and it isn't clear who could check afterwards. | This is our demo story (§2.1, University of Iowa case), confirmed by someone on the inside. |
+| **The vendor's staff can reach sensitive data** (grades, students' personal data), and the university can't see what they do. | Vula's pitch here: *the vendor keeps running the servers, the university gets proof.* The verifier needs only a public chain RPC and our open-source code, not access to the vendor's servers. |
+| **The monthly maintenance fee is already too high.** | Vula can't be another big bill. It has to cost a fraction of the maintenance fee and run on hardware the university already has. |
+
+**How it would integrate with a vendor-run SMU.** Vula needs read access to the grade data and its audit trail. Two
+ways, depending on what the vendor allows:
+
+| Option | Who runs what | Trade-off |
+|---|---|---|
+| **A. Vendor runs the collector** (preferred) | The vendor adds the audit triggers and a read-only database role, and runs the Vula collector next to SMU. Checkpoints are anchored on-chain; the university runs `vula verify-log` and `reconcile` itself, on any laptop. | Needs the vendor's cooperation. The lever is the contract: the university owns the data and can ask for this at the next maintenance-contract renewal ("audit events must go to a log the university can verify"). |
+| **B. University pulls a read-only copy** | The vendor gives a read-only replica or a scheduled export of the grade tables; the collector, log server and DCAP.Web run on one of the university's own machines (Docker Compose, §3 of the README). | Less vendor work, but changes between two exports show *what* changed, not always *who*, and the exposure window is the export interval. Snapshot import is **not built yet**. |
+
+**What SMU runs on (public signals, checked 2026-12-08, not confirmed by the vendor).** The footer of smu.umib.net
+reads "© Unisoft 2026 - SMU Mitrovicë", and the same Unisoft credit appears on the SMU of the University of Gjakova,
+so one vendor seems to serve several public universities (Prizren, Peja and the Kosovo Academy for Public Safety
+also run an "SMU"). The site's HTTP headers say `X-Powered-By: ASP.NET` and `X-AspNet-Version: 4.0.30319` (.NET
+Framework 4.x behind Cloudflare). That stack almost always uses **Microsoft SQL Server**, but the database itself isn't
+visible from outside: we confirm it with the university's IT or Unisoft.
+
+Honest limits for this partner: Vula collects from Postgres / Supabase today. If SMU runs on SQL Server, as the stack
+suggests, it needs a SQL Server collector (built-in Change Data Capture or SQL Server Audit as the source, same leaf
+format and Merkle log after that; not built, report §8). Upside: one Unisoft integration would cover every university
+that runs SMU. Vula doesn't stop anyone from changing a grade. It makes every change permanent and
+visible (who, when, old and new value), and it catches the cover-up: a deleted or edited audit row shows up in
+`reconcile`, an edited Vula log fails `verify-log`. Only hashes go on-chain; grades and personal data stay in storage
+the university controls.
+
+**What it would cost UIBM** (from the measured costs in §4):
+
+| Item | Monthly cost |
+|---|---|
+| Chain: one log, anchored every 5 minutes on Etherlink | ≈ €2 |
+| Registry: DCAP.Web self-hosted on a university machine (no Gateway credits needed) | €0 |
+| Hardware: collector + log server + DCAP.Web in Docker on an existing server or VM | €0 extra |
+| Vula licence during the 6-week pilot (§7) | €0 |
+| **Pilot total** | **≈ €2 / month** |
+
+After the pilot we test the price (§7 week 6): Starter list price is ~€49 / month, and a design-partner / education
+price is part of the test. The comparison the rectorate will make is against the vendor's monthly fee, so we ask for
+that figure before quoting.
+
+**Open questions for the next meeting:** confirm SMU's database (SQL Server?) and that Unisoft is the vendor; when the
+maintenance contract renews; the monthly fee; who has database access today (vendor staff, university IT, both); whether a
+read-only replica or export is possible; and whether the rectorate would sign a one-page letter of intent for the pilot
+(`docs/outreach-kit.md`).
+
 ## 6. How we reach them
 
 1. **Warm network first:** UIBM faculty (design partner above), then UIBM alumni at the companies below (check
@@ -294,6 +348,7 @@ willingness to pay.
 | "Blockchain" scepticism | Present it as a public, append-only timestamp. Only hashes go on-chain, no tokens or crypto for the customer. |
 | Privacy / GDPR | Raw events stay in the customer's own Supabase/Postgres; the chain only gets Merkle roots and checksums |
 | Dependence on one registry | The same client works with the Compellio Gateway or a self-hosted DCAP.Web; the verifier needs only a chain RPC |
+| Customer's system is run by an outside vendor (UIBM, §5.1) | Ask the vendor to run the collector (option A); otherwise a read-only replica or export on the customer's own machine (option B). The verifier never needs the vendor's servers |
 | Attacker disables collection before acting | Heartbeat gaps raise alerts; documented honestly in the threat model |
 | Cost at scale | One anchor covers thousands of events; the interval is configurable; cost is per log and fixed per anchor (≈ 0.00084 XTZ), not per event (§4) |
 
@@ -306,6 +361,7 @@ Gateway API key and credits for the PoC and 2 pilots, **Gateway pricing per TAR 
 
 | Date | Organisation | What happened | Outcome |
 |---|---|---|---|
+| Week of 30 Nov 2026 | UIBM (a professor; name withheld for now) | In-person discovery conversation (§5.1): SMU runs on vendor-owned servers, the maintenance fee is already high, grades and personal data can be changed or seen by people the university can't check | Interested. Next: meeting with SMU admins / rectorate, ask for a letter of intent |
 | | | | |
 
 *(Fill in with real contacts only. Quote a company in the report only with its written permission, given in the
@@ -331,6 +387,8 @@ letter of intent.)* The email, call script and letter of intent we use are in `d
 - Pronet acquisition by Asseco SEE, Kosovo IT sector overview (KIESA): https://kiesa.rks-gov.net/desk/inc/media/BEDE5030-9831-4C90-942B-F17DC45D09CB.pdf
 - Kosbit profile: https://clutch.co/profile/kosbit · IAOP Global Outsourcing 100: https://www.prweb.com/releases/kosbit-named-to-the-2019-best-of-the-global-outsourcing-100-r--875389729.html
 - KIT member profile (STIKK): https://stikk.org/en/?p=7720
+- SMU UIBM (footer "© Unisoft 2026 - SMU Mitrovicë"; HTTP headers checked 2026-12-08): https://smu.umib.net/ ·
+  SMU Gjakova (Unisoft credit): https://smu.uni-gjk.org/ · SMU Prizren: https://smu.uni-prizren.com/ · SMU Peja: https://smu.unhz.eu/
 - UIBM academic calendar 2024–2025 (grade posting in SMU): https://umib.net/wp-content/uploads/2024/09/Kalendari-akademik-2024-2025.pdf
 - University of Prishtina SEMS: https://fim.uni-pr.edu/page.aspx?id=2%2C22
 - LinkPlus IT: https://clutch.co/profile/linkplus-it · Axians Kosovo ISO 9001: https://www.axians.de/app/uploads/sites/72/2025/11/Axians-Kosovo-Software-Development-Consulting-9001-EN_03.08.2023_Z-IMS-00206-EN_1.00.pdf

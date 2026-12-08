@@ -146,10 +146,13 @@ red real-time alert in ≈ 4 s.
   Azure-only and trusts Microsoft's enclave, immudb is a new database to migrate to; Vula attaches to existing Postgres.
 - **Validation until 12 Dec:** outreach to UIBM, Kosbit, Detay Tech, Appstellar, an ISO 27001 consultant and UBT CERT with a
   15-minute demo, discovery script and one-page letter of intent (`docs/outreach-kit.md`). Goal: 3 calls held and
-  a signed letter of intent from UIBM.
+  a signed letter of intent from UIBM. **First result:** a UIBM professor confirmed the problem. SMU runs on the
+  vendor's servers, the university pays a monthly maintenance fee it already finds too high, and nobody at the
+  university can check who changed a grade or touched personal data. Vula fits that case: the vendor keeps running the
+  system, the university verifies from the chain, and a pilot costs ≈ €2 / month in chain fees.
 
 ## 8. Next steps
 
 Testnet hardening and Compellio Gateway mode with a real API key; BCBCTI on the Gateway and a real exchange with a
 partner CERT; build provenance of the Vula images
-(`ci.release` leaves + GitHub attestations); collectors beyond Supabase (plain Postgres, cloud audit logs).
+(`ci.release` leaves + GitHub attestations); collectors beyond Supabase (plain Postgres, SQL Server for university systems like SMU, cloud audit logs).

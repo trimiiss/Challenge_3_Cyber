@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>terminal</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#050b18;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif}
+  .bg{position:fixed;inset:0;background:radial-gradient(1000px 520px at 15% 0%,rgba(56,189,248,.12),transparent 60%),radial-gradient(900px 500px at 90% 100%,rgba(99,102,241,.14),transparent 60%),#050b18}
+  .win{position:absolute;left:40px;right:40px;top:34px;bottom:34px;border-radius:14px;background:#0a1120;border:1px solid #1e293b;box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+  .bar{height:42px;display:flex;align-items:center;gap:9px;padding:0 16px;background:#0f172a;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:15px}
+  .dot{width:13px;height:13px;border-radius:50%}
+  .bar .title{margin-left:14px;font-weight:600;color:#cbd5e1}
+  .bar .who{margin-left:auto;font-size:14px;padding:3px 12px;border-radius:999px;border:1px solid #334155;color:#7dd3fc}
+  .body{flex:1;overflow:hidden;padding:18px 22px;font:21px/1.45 "Cascadia Mono","Cascadia Code",Consolas,monospace;color:#e2e8f0;white-space:pre-wrap;word-break:break-word}
+  .inner{will-change:transform;transition:transform .25s ease-out}
+  .ps{color:#38bdf8;font-weight:700}.cmd{color:#f8fafc}
+  .caret{display:inline-block;width:10px;height:21px;background:#7dd3fc;vertical-align:-4px;animation:bl 1s steps(1) infinite}
+  @keyframes bl{50%{opacity:0}}
+  .line{opacity:0;animation:in .18s ease-out forwards}
+  @keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  .note{color:#64748b;font-style:italic}
+  .hl{background:rgba(248,113,113,.16);border-left:3px solid #f87171;margin-left:-10px;padding-left:7px;display:block}
+  .hlg{background:rgba(52,211,153,.12);border-left:3px solid #34d399;margin-left:-10px;padding-left:7px;display:block}
+  .b{font-weight:700}.d{opacity:.62}.i{font-style:italic}.u{text-decoration:underline}
+  .c30{color:#475569}.c31{color:#f87171}.c32{color:#34d399}.c33{color:#fbbf24}.c34{color:#60a5fa}.c35{color:#c084fc}.c36{color:#22d3ee}.c37{color:#e2e8f0}
+  .c90{color:#64748b}.c91{color:#fca5a5}.c92{color:#6ee7b7}.c93{color:#fde68a}.c94{color:#93c5fd}.c95{color:#d8b4fe}.c96{color:#67e8f9}.c97{color:#fff}
+</style></head>
+<body><div class="bg"></div>
+<div class="win">
+  <div class="bar"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>
+    <span class="title" id="title">auditor@laptop — vula</span><span class="who" id="who">auditor · trusts only the chain</span></div>
+  <div class="body" id="body"><div class="inner" id="inner"></div></div>
+</div>
+<script>
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function ansi(s) {
+  let out = "", open = 0, cls = new Set();
+  const parts = s.split(/\x1b\[([0-9;]*)m/);
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 0) { out += esc(parts[i]); continue; }
+    const codes = parts[i] === "" ? [0] : parts[i].split(";").map(Number);
+    for (let k = 0; k < codes.length; k++) {
+      const c = codes[k];
+      if (c === 0) cls.clear();
+      else if (c === 1) cls.add("b"); else if (c === 2) cls.add("d"); else if (c === 3) cls.add("i"); else if (c === 4) cls.add("u");
+      else if (c === 22) { cls.delete("b"); cls.delete("d"); } else if (c === 23) cls.delete("i"); else if (c === 24) cls.delete("u");
+      else if ((c >= 30 && c <= 37) || (c >= 90 && c <= 97)) { [...cls].filter((x) => /^c\d/.test(x)).forEach((x) => cls.delete(x)); cls.add("c" + c); }
+      else if (c === 39) [...cls].filter((x) => /^c\d/.test(x)).forEach((x) => cls.delete(x));
+      else if (c === 38) k += codes[k + 1] === 5 ? 2 : 4;
+    }
+    out += "</span>".repeat(open); open = 0;
+    if (cls.size) { out += `<span class="${[...cls].join(" ")}">`; open = 1; }
+  }
+  return out + "</span>".repeat(open);
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const inner = document.getElementById("inner"), body = document.getElementById("body");
+function scroll() {
+  const over = inner.scrollHeight - (body.clientHeight - 36);
+  inner.style.transform = over > 0 ? `translateY(${-over}px)` : "";
+}
+async function play(script) {
+  if (script.title) document.getElementById("title").textContent = script.title;
+  if (script.who) document.getElementById("who").textContent = script.who;
+  for (const step of script.steps) {
+    if (step.clear) { inner.innerHTML = ""; scroll(); }
+    if (step.note) { const d = document.createElement("div"); d.className = "line note"; d.textContent = step.note; inner.appendChild(d); scroll(); await sleep(step.pause ?? 400); continue; }
+    const row = document.createElement("div");
+    row.innerHTML = `<span class="ps">PS C:\\vula&gt; </span><span class="cmd"></span><span class="caret"></span>`;
+    inner.appendChild(row); scroll();
+    await sleep(step.before ?? 500);
+    const cmd = row.querySelector(".cmd");
+    for (const ch of step.cmd) { cmd.textContent += ch; await sleep(step.typeMs ?? 38); }
+    await sleep(260);
+    row.querySelector(".caret").remove();
+    await sleep(step.think ?? 700);
+    const lines = step.output.replace(/\r/g, "").split("\n");
+    for (const l of lines) {
+      const d = document.createElement("div");
+      d.className = "line";
+      const plain = l.replace(/\x1b\[[0-9;]*m/g, "");
+      const html = ansi(l) || "&nbsp;";
+      const bad = (step.highlight || []).some((h) => plain.includes(h));
+      const good = (step.highlightGood || []).some((h) => plain.includes(h));
+      d.innerHTML = bad ? `<span class="hl">${html}</span>` : good ? `<span class="hlg">${html}</span>` : html;
+      inner.appendChild(d); scroll();
+      await sleep(step.lineMs ?? 45);
+    }
+    await sleep(step.after ?? 900);
+  }
+  const p = document.createElement("div");
+  p.innerHTML = `<span class="ps">PS C:\\vula&gt; </span><span class="caret"></span>`;
+  inner.appendChild(p); scroll();
+  window.__done = true;
+}
+window.__play = play;
+</script>
+</body></html>
