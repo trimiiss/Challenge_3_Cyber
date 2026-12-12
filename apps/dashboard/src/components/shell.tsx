@@ -87,7 +87,7 @@ function Sidebar({ path }: { path: string }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium">{email}</div>
-          <div className="text-xs text-muted">Auditor</div>
+          <div className="text-xs text-muted">{email === process.env.NEXT_PUBLIC_AUDITOR_EMAIL ? "Auditor" : "Signed in"}</div>
         </div>
         <button onClick={() => supabase().auth.signOut()} className="rounded-md p-1.5 text-muted hover:bg-white/5 hover:text-ink" title="Sign out">
           <LogOut className="h-4 w-4" />

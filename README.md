@@ -24,6 +24,19 @@ auditor:  vula verify-log (log vs chain) · vula reconcile (source vs log) · vu
 anyone:   public browser verifier (chain RPC only)
 ```
 
+## Try it live
+
+**https://vulaseal.vercel.app**
+
+| | |
+|---|---|
+| Email | `auditor@vula.test` |
+| Password | `41qMPiZFvcCL5KTrbPzhhseZ` |
+
+This is a shared demo account on synthetic data: it can run the scripted insider attacks, so what you see may
+include someone else's test. Please don't change its password. You can also **Sign up** with your own email for
+read-only access. The log server and collector are not hosted, so new events are only captured while the team runs them.
+
 ## Live on Etherlink Shadownet testnet
 
 60 checkpoints of the demo log anchored as 60 versions of one TAR (50 of them in the measured 4.1 h run of 27 Nov

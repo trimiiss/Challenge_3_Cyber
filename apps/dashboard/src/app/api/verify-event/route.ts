@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  * The proof is checked against the root read from the chain; nothing the DB says is trusted.
  */
 export async function POST(req: Request) {
-  const user = await requireAuditor(req);
+  const user = await requireAuditor(req, { readOnly: true });
   if (user instanceof Response) return user;
   const body = (await req.json().catch(() => ({}))) as { id?: string; event?: unknown };
   let selector: EventSelector;
