@@ -9,7 +9,7 @@ Even someone with full admin rights on the database cannot secretly delete, edit
 Every minute the audit log's Merkle root is signed and anchored as a new version of a **Compellio TAR** (Tokenized
 Asset Record) on a blockchain, and an independent verifier checks everything straight from the chain.
 
-**▶ Demo video (2 min):** _link added at submission_ · **🔎 Verify it yourself, nothing to install:**
+**▶ Demo video (2 min):** [watch it](https://drive.google.com/file/d/1JeijAlbuIlPFBkZTXe42KyyHiRZcWTnQ/view) · **🔎 Verify it yourself, nothing to install:**
 the browser verifier, one HTML file (`pnpm web-verifier:build`, then open `apps/web-verifier/dist/index.html`;
 `?sample=tampered` shows a forged grade being caught)
 
