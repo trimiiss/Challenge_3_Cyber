@@ -18,6 +18,7 @@ interface Overview {
   logServer: { treeSize: number; unanchoredLeaves: number; halted: string | null; pending: { seq: number; attempts: number; error: string } | null; heartbeat: { gapOpen: boolean; lastHeartbeatAt: string | null } } | null;
   chainRpc: string;
   registryMode: string;
+  hosted: boolean;
 }
 
 const CHAINS: Record<number, string> = { 31337: "Hardhat (local)", 127823: "Etherlink Shadownet" };
@@ -30,6 +31,7 @@ export default function OverviewPage() {
   const healthy = !!ls && !ls.halted && !ls.heartbeat.gapOpen && !ls.pending;
 
   const tampered = data.alerts.critical > 0;
+  const viewer = data.hosted && !ls;
 
   return (
     <div className="space-y-6">
@@ -44,15 +46,15 @@ export default function OverviewPage() {
         <Kpi icon={<Database className="h-5 w-5" />} label="Events sealed" value={data.counts.leaves.toLocaleString()}
           sub={`${data.counts.audit} audit · ${data.counts.auth} auth · ${data.counts.heartbeats} heartbeats`} />
         <Kpi icon={<Activity className="h-5 w-5" />} label="Merkle tree size" value={(ls?.treeSize ?? data.counts.leaves).toLocaleString()}
-          sub={ls ? `${ls.unanchoredLeaves} waiting for next checkpoint` : "log server offline"} />
+          sub={ls ? `${ls.unanchoredLeaves} waiting for next checkpoint` : viewer ? "leaves stored in the database" : "log server offline"} />
         <Kpi icon={<Anchor className="h-5 w-5" />} label="Last anchored checkpoint"
           value={data.lastAnchored ? `#${data.lastAnchored.seq}` : "—"}
           sub={data.lastAnchored ? `TAR v${data.lastAnchored.tar_version} · ${data.lastAnchored.tree_size} events · ${ago(data.lastAnchored.anchored_at)}` : "none yet"}
           link={data.lastAnchored?.explorer ?? undefined} />
         <Kpi icon={<HeartPulse className="h-5 w-5" />} label="Health"
-          value={healthy ? "Healthy" : ls?.heartbeat.gapOpen ? "Collector silent" : ls?.halted ? "Halted" : ls?.pending ? "Anchor retrying" : "Log server offline"}
-          tone={healthy ? "ok" : "bad"}
-          sub={ls ? `heartbeat ${ago(ls.heartbeat.lastHeartbeatAt)} · ${data.alerts.critical} critical alerts (24 h)` : "start the log server"} />
+          value={viewer ? "Hosted viewer" : healthy ? "Healthy" : ls?.heartbeat.gapOpen ? "Collector silent" : ls?.halted ? "Halted" : ls?.pending ? "Anchor retrying" : "Log server offline"}
+          tone={viewer ? undefined : healthy ? "ok" : "bad"}
+          sub={ls ? `heartbeat ${ago(ls.heartbeat.lastHeartbeatAt)} · ${data.alerts.critical} critical alerts (24 h)` : viewer ? `log server not running here · ${data.alerts.critical} critical alerts (24 h)` : "start the log server"} />
       </div>
 
       <TamperDemo />

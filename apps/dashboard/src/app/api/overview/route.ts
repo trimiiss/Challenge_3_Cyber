@@ -62,5 +62,7 @@ export async function GET(req: Request) {
     logServer,
     chainRpc: process.env.CHAIN_RPC_URL || "http://localhost:8545",
     registryMode: process.env.REGISTRY_MODE || "dcap-local",
+    // On Vercel only the dashboard is deployed: the log server runs on the operator's machine.
+    hosted: !!process.env.VERCEL,
   });
 }
