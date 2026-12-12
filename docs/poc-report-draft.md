@@ -144,9 +144,9 @@ red real-time alert in ≈ 4 s.
   on 8.15 yearly; Supabase ~10M developers; Kosovo ICT exports €347M in 2024 (+21 %).
   Amazon QLDB was retired in July 2025, Azure Confidential Ledger (≈ $3 / day) is
   Azure-only and trusts Microsoft's enclave, immudb is a new database to migrate to; Vula attaches to existing Postgres.
-- **Validation until 12 Dec:** outreach to UIBM, Kosbit, Detay Tech, Appstellar, an ISO 27001 consultant and UBT CERT with a
-  15-minute demo, discovery script and one-page letter of intent (`docs/outreach-kit.md`). Goal: 3 calls held and
-  a signed letter of intent from UIBM. **First result:** a UIBM professor confirmed the problem. SMU runs on the
+- **Validation so far:** an in-person discovery conversation (week of 30 Nov). **Next:** meet the SMU administrators,
+  then 15-minute demos to Kosbit, Detay Tech, Appstellar and an ISO 27001 consultant, each with a one-page letter of
+  intent (`docs/outreach-kit.md`). Goal: 3 calls and one signed letter of intent. **First result:** a UIBM professor confirmed the problem. SMU runs on the
   vendor's servers, the university pays a monthly maintenance fee it already finds too high, and nobody at the
   university can check who changed a grade or touched personal data. Vula fits that case: the vendor keeps running the
   system, the university verifies from the chain, and a pilot costs ≈ €2 / month in chain fees.
