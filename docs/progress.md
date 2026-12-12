@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-12: dashboard hosted on Vercel
+
+- Vercel project `vula-dashboard` (team trimiiss-projects, root `apps/dashboard`, Node 22, functions in fra1), linked to
+  `trimiiss/Challenge_3_Cyber` main (auto-deploys on push). Public URL: https://vula-dashboard.vercel.app
+- Non-secret env set (Supabase URL/publishable key/ref/pooler, Shadownet RPC, demo mode). **Still to add by hand** in
+  Vercel → Settings → Environment Variables, then redeploy: `VULA_AUDITOR_DB_PASSWORD`, `UIBM_ADMIN_DB_PASSWORD`,
+  `AUDITOR_PASSWORD`. `VULA_SIGNING_KEY` deliberately NOT on Vercel (attack 7 stays local-only).
+- Backend NOT on Render: the dashboard reads Supabase + the chain directly. Log server/collector/DCAP.Web stay on the
+  laptop (DCAP.Web has no auth so it must not be public; a second log server would fork the log).
+
 ## 2026-12-02: DCAP.Web upgraded v0.0.5 -> v0.0.9
 
 - Compellio announced the PUT fix in v0.0.8 (v0.0.9 = `latest`, multi-arch). `infra/docker-compose.yml` now pins
